@@ -381,7 +381,7 @@ const buzz=()=>vibOn();
 function sirenStart(){sirenStop();let n=0;Snd.alarm(3);buzz();document.title='🚨 URGENTE — Brisa';siren=setInterval(()=>{if(!urg().length||++n>=300)return sirenStop();if(Snd.ctx&&Snd.nextAt-Snd.ctx.currentTime<10)Snd.alarm(3)},1000)}
 function urgentShow(h){$('#uov').innerHTML=`<div class="uo" role="alertdialog" aria-modal="true" aria-labelledby="uot"><div class="uc"><div class="ut">⚠ ALERTA URGENTE</div><h2 id="uot">${esc(h.type)} · ${esc(h.who)}</h2><p style="margin:10px 0">${esc(h.det)}</p><p class="muted sm">${fd(h.at)}</p><div class="row" style="justify-content:center;margin-top:18px;flex-wrap:wrap"><button class="btn d" id="ua" onclick="urgentClose(1);helpStep('${h.id}')">Atender ahora</button><button class="btn s" onclick="urgentClose(1)">Silenciar</button></div></div></div>`;$('#ua').focus()}
 function urgentClose(m){$('#uov').innerHTML='';if(m)sirenStop()}
-async function newHelp(o){log('Solicitud de ayuda ('+o.pri+')');if(sb){const{error}=await sb.rpc('create_help',{p_type:o.type,p_pri:o.pri,p_det:o.det,p_who:isDev()&&o.who!==user.name?o.who:null});if(error){toast('No se pudo enviar la solicitud.','er');Snd.play('error');return}await loadT('helps');const h=helps[0];if(h.pri==='Urgente'){sirenStart();if(isSup())urgentShow(h)}else Snd.play('help');refresh();return h}
+let ownHelpAt=0;async function newHelp(o){log('Solicitud de ayuda ('+o.pri+')');if(sb){ownHelpAt=Date.now();const{error}=await sb.rpc('create_help',{p_type:o.type,p_pri:o.pri,p_det:o.det,p_who:isDev()&&o.who!==user.name?o.who:null});if(error){toast('No se pudo enviar la solicitud.','er');Snd.play('error');return}await loadT('helps');const h=helps[0];if(h.pri==='Urgente'){sirenStart();if(isSup())urgentShow(h)}else Snd.play('help');refresh();return h}
  const h={id:Date.now()+helps.length,at:new Date(),st:'Pendiente',role:'PROFESOR',...o};helps.unshift(h);if(h.pri==='Urgente'){sirenStart();if(isSup())urgentShow(h)}else Snd.play('help');refresh();return h}
 /* ===== Consola DEV ===== */
 function devAlert(){const p=$('#dp').value;newHelp({who:$('#dw').value.trim()||'Prueba',type:$('#dt').value,pri:p,det:$('#dd').value.trim()||'Prueba'});toast('Alerta '+p.toLowerCase()+' generada.','ok')}
@@ -444,7 +444,8 @@ function soft(){const f={schedule:schedPg,notifications:notifPg,home:homePg,acti
 function listen(){if(chan)sb.removeChannel(chan);chan=sb.channel('db').on('postgres_changes',{event:'*',schema:'public'},onChg).subscribe(st=>{if(chan)connState(st==='SUBSCRIBED')})}
 async function onChg(p){const t=p.table,n=p.new||{};
  if(t==='helps'){const o=helps.find(x=>x.id===n.id);
-  if(p.eventType==='INSERT'&&n.user_id!==uid&&isSup()){if(n.pri==='Urgente'){await loadT('helps');sirenStart();urgentShow(mapH(n))}}
+  const own=n.user_id===uid&&Date.now()-ownHelpAt<8000;/* solo es "mío" si lo pidió ESTE dispositivo recién */
+  if(p.eventType==='INSERT'&&!own&&isSup()){if(n.pri==='Urgente'){await loadT('helps');sirenStart();urgentShow(mapH(n))}else{Snd.play('help');toast('Nueva solicitud: '+n.type+' · '+n.who);if(document.visibilityState!=='visible'&&typeof sysNotify==='function')sysNotify('Nueva solicitud de ayuda',n.type+' · '+n.who+': '+n.det,'ayuda')}}
   }
  if(t==='site_alerts'&&n.kind){sites[n.kind]=n;applySite()}
  if(t==='notifications'&&rtProbe&&n.title==='Prueba de tiempo real'){dres('Tiempo real OK: '+Math.round(performance.now()-rtProbe)+' ms');rtProbe=0}
