@@ -2,7 +2,7 @@
    - Siempre pide primero la versión nueva a internet (así nunca queda una copia vieja).
    - Si no hay conexión, usa la última copia guardada para que la app abra igual.
    - No toca las consultas a Supabase (datos en tiempo real). */
-const CACHE = 'brisa-v1';
+const CACHE = 'brisa-v2';
 const SHELL = ['./', './index.html', './supabase.js?v=2.75.1', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png',
   './emergenciainicio.mp3?v=2', './emergencialarga.mp3?v=2'];
@@ -36,12 +36,16 @@ self.addEventListener('notificationclick', e => {
   }));
 });
 
-/* Listo para notificaciones push desde el servidor (paso siguiente) */
+/* Notificaciones push desde el servidor (llegan aunque la app esté cerrada) */
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: e.data && e.data.text() }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Brisa', {
-    body: d.body || '', tag: d.tag || 'brisa', icon: 'icon-192.png', badge: 'icon-192.png',
-    requireInteraction: !!d.urgent, vibrate: d.urgent ? [500, 150, 500, 150, 900] : [200]
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    // Si Brisa está abierta y a la vista, ya suena y muestra el aviso adentro: no se duplica
+    if (cs.some(c => c.visibilityState === 'visible')) return;
+    return self.registration.showNotification(d.title || 'Brisa', {
+      body: d.body || '', tag: d.tag || 'brisa', icon: 'icon-192.png', badge: 'icon-192.png',
+      renotify: true, requireInteraction: !!d.urgent, vibrate: d.urgent ? [500, 150, 500, 150, 900, 150, 500, 150, 900] : [200, 100, 200]
+    });
   }));
 });

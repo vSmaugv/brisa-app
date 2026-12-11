@@ -1,0 +1,72 @@
+// Brisa · Función "send-push"
+// Envía notificaciones push a los celulares aunque la app esté cerrada.
+// La llama la base de datos (ver supabase/push.sql) cuando:
+//   - alguien pide ayuda (urgente o normal)  -> avisa a coordinación, médicos, guardavidas y DEV
+//   - se activa un protocolo de emergencia   -> avisa a TODO el personal
+import webpush from "npm:web-push@3.6.7";
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const SUP = ["DEV", "COORD_GENERAL", "COORD_ESCUELA", "MEDICO", "GUARDAVIDAS"];
+const env = (k: string) => Deno.env.get(k) ?? "";
+
+webpush.setVapidDetails(env("VAPID_SUBJECT"), env("VAPID_PUBLIC_KEY"), env("VAPID_PRIVATE_KEY"));
+const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
+
+Deno.serve(async (req) => {
+  if (req.method !== "POST" || req.headers.get("x-push-secret") !== env("PUSH_HOOK_SECRET")) {
+    return new Response("No autorizado", { status: 401 });
+  }
+  let body: { type?: string; id?: unknown } = {};
+  try { body = await req.json(); } catch { /* cuerpo vacío */ }
+
+  let roles: string[] | null = null;
+  let msg: Record<string, unknown> | null = null;
+
+  if (body.type === "help") {
+    const { data: h } = await db.from("helps").select("*").eq("id", body.id).maybeSingle();
+    if (!h || h.st !== "Pendiente") return Response.json({ sent: 0, motivo: "sin solicitud pendiente" });
+    const urg = h.pri === "Urgente";
+    roles = SUP;
+    msg = {
+      title: urg ? "🚨 ALERTA URGENTE" : "Nueva solicitud de ayuda",
+      body: `${h.type} · ${h.who}: ${h.det}`,
+      tag: urg ? "urgente" : `ayuda-${h.id}`,
+      urgent: urg,
+    };
+  } else if (body.type === "protocol") {
+    const { data: s } = await db.from("site_alerts").select("*").eq("kind", "protocolo").maybeSingle();
+    if (!s?.active) return Response.json({ sent: 0, motivo: "protocolo apagado" });
+    msg = { title: "⚠ PROTOCOLO ACTIVADO", body: `${s.title ?? "Emergencia"} — abrí Brisa ahora.`, tag: "protocolo", urgent: true };
+  } else {
+    return new Response("Tipo desconocido", { status: 400 });
+  }
+
+  let q = db.from("push_subs").select("endpoint,p256dh,auth,user_id,role");
+  if (roles) q = q.in("role", roles);
+  const { data: subs, error } = await q;
+  if (error) return new Response(error.message, { status: 500 });
+
+  // No avisar a cuentas desactivadas
+  const { data: off } = await db.from("profiles").select("id").eq("active", false);
+  const inactive = new Set((off ?? []).map((p: { id: string }) => p.id));
+
+  const payload = JSON.stringify(msg);
+  const results = await Promise.allSettled(
+    (subs ?? []).filter((s) => !inactive.has(s.user_id)).map(async (s) => {
+      try {
+        await webpush.sendNotification(
+          { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
+          payload,
+          { TTL: 3600, urgency: "high" },
+        );
+      } catch (e) {
+        const code = (e as { statusCode?: number }).statusCode;
+        // El celular dio de baja la suscripción: se borra para no reintentar
+        if (code === 404 || code === 410) await db.from("push_subs").delete().eq("endpoint", s.endpoint);
+        throw e;
+      }
+    }),
+  );
+  const sent = results.filter((r) => r.status === "fulfilled").length;
+  return Response.json({ sent, failed: results.length - sent });
+});
