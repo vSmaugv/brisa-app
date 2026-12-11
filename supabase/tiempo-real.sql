@@ -3,7 +3,7 @@
 do $$
 declare t text;
 begin
-  foreach t in array array['helps','site_alerts','notifications','news','items','movements','attendance','reports'] loop
+  foreach t in array array['helps','site_alerts','notifications','news','items','movements','attendance','reports','students','templates','activities','app_settings','protocol_presets'] loop
     if to_regclass('public.'||t) is not null
        and not exists (select 1 from pg_publication_tables
                        where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = t) then
