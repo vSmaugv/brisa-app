@@ -458,7 +458,7 @@ const LD={
  protocol_presets:async()=>{const{data}=await sb.from('protocol_presets').select('*');ppresets=data||[]}};
 const loadT=t=>LD[t](),loadAll=()=>Promise.all(Object.values(LD).map(f=>f()));
 function soft(){const f={schedule:schedPg,notifications:notifPg,home:homePg,activities:actPg,attendance:attList,reports:repPg,feedback:fbPg,dashboard:dash,help:helpPg,inventory:invList,movements:movPg,templates:tplPg,loans:loanPg,news:newsPg,users:usersPg}[page];if(f&&!$('#modalRoot').firstChild&&!ed&&!(page==='templates'&&draft))f();refresh()}
-function listen(){if(chan)sb.removeChannel(chan);chan=sb.channel('db').on('postgres_changes',{event:'*',schema:'public'},onChg).subscribe(st=>{if(chan)connState(st==='SUBSCRIBED')})}
+function listen(){if(chan){const c0=chan;chan=null;sb.removeChannel(c0).catch(()=>{})}chan=sb.channel('db-'+Date.now()).on('postgres_changes',{event:'*',schema:'public'},onChg).subscribe(st=>{if(chan)connState(st==='SUBSCRIBED')})}
 async function onChg(p){const t=p.table,n=p.new||{};
  if(t==='helps'){const o=helps.find(x=>x.id===n.id);
   const own=n.user_id===uid&&Date.now()-ownHelpAt<8000;/* solo es "mío" si lo pidió ESTE dispositivo recién */
@@ -693,8 +693,15 @@ addEventListener('keydown',e=>{if(e.key!=='Tab')return;const m=document.querySel
  if(!m.contains(document.activeElement)){e.preventDefault();a.focus()}else if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
 function delTpl(i){const t=tpls[i];confirmBox('Eliminar plantilla','¿Eliminar “'+esc(t.name)+'”? No se puede deshacer.',async()=>{if(sb){const{data,error}=await sb.from('templates').delete().eq('id',t.id).select();if(error||!data.length)return toast('No se pudo eliminar (sin permiso).','er');await loadT('templates')}else tpls.splice(i,1);log('Eliminó la plantilla '+t.name);Snd.play('ok');toast('Plantilla eliminada.','ok');go(page)})}
 let conn=true,connT=null,hbT=null,hbBad=0,loggingOut=false,idle={on:false,min:30},lastAct=Date.now(),idleT=null,idleW=false,guard=store.get('brisa-guard',false),wl=null;
-function connState(ok){if(ok===conn)return;conn=ok;$('#conn').classList.toggle('hidden',ok);clearInterval(connT);if(!ok){Snd.play('error');connT=setInterval(()=>Snd.play('error'),30000)}else if(sb){loadAll().then(()=>{soft();if(urg().length&&isSup()&&!siren)sirenStart()})}}
-function hbStart(){clearInterval(hbT);clearInterval(siteT);siteT=setInterval(sitePoll,10000);hbBad=0;hbT=setInterval(()=>{if(!sb||!chan)return;const ok=chan.state==='joined'&&navigator.onLine;hbBad=ok?0:hbBad+1;if(ok||hbBad>=2)connState(ok)},15000)}
+function connState(ok){if(!ok&&(document.visibilityState!=='visible'||Date.now()-resumedAt<10000))return;/* en segundo plano o recién vuelto: no alarmar, se reconecta solo */if(ok===conn)return;conn=ok;$('#conn').classList.toggle('hidden',ok);clearInterval(connT);if(!ok){Snd.play('error');connT=setInterval(()=>Snd.play('error'),30000)}else if(sb){loadAll().then(()=>{soft();if(urg().length&&isSup()&&!siren)sirenStart()})}}
+/* Al volver a la app: reconecta al instante y trae lo que pasó mientras estaba cerrada */
+let resumedAt=0;
+function appResume(){if(!sb||!uid||loggingOut||$('#app').classList.contains('hidden'))return;resumedAt=Date.now();
+ try{sb.realtime.connect()}catch(e){}if(!chan||(chan.state!=='joined'&&chan.state!=='joining'))listen();
+ loadAll().then(()=>{soft();bellRender();if(urg().length&&isSup()&&!siren){sirenStart();const h=urg()[0];if(h)urgentShow(h)}}).catch(()=>{});
+ setTimeout(()=>{if(document.visibilityState==='visible'&&chan&&chan.state!=='joined'&&!loggingOut)connState(false)},12000)}
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')appResume()});addEventListener('pageshow',e=>{if(e.persisted)appResume()});addEventListener('online',appResume);
+function hbStart(){clearInterval(hbT);clearInterval(siteT);siteT=setInterval(sitePoll,10000);hbBad=0;hbT=setInterval(()=>{if(!sb||!chan||document.visibilityState!=='visible')return;if(chan.state!=='joined'&&chan.state!=='joining'&&navigator.onLine)listen();const ok=chan.state==='joined'&&navigator.onLine;hbBad=ok?0:hbBad+1;if(ok||hbBad>=2)connState(ok)},15000)}
 addEventListener('offline',()=>{if(sb&&chan)connState(false)});
 ['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now();idleW=false},{passive:true}));
 function idleStart(){clearInterval(idleT);if(!sb||!idle.on||isSup()||guard)return;lastAct=Date.now();idleT=setInterval(()=>{const m=(Date.now()-lastAct)/6e4;if(m>=idle.min){clearInterval(idleT);toast('Sesión cerrada por inactividad.');logout()}else if(m>=idle.min-1&&!idleW){idleW=true;toast('Tu sesión se cerrará en 1 minuto por inactividad. Tocá la pantalla para seguir.')}},10000)}
