@@ -215,6 +215,29 @@ tbody tr{transition:background .12s}
  .g.three>.card>div:last-child{max-height:220px}
  .sos{padding:12px 16px}
 }
+/* ===== QoL v1 ===== */
+.qk{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin-top:16px;scrollbar-width:none}.qk::-webkit-scrollbar{display:none}
+.qb{flex:none;display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-weight:700;font-size:13px;box-shadow:var(--sh);transition:transform .15s,border-color .15s}
+.qb:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--acc) 50%,var(--line))}.qb .i{color:var(--acc)}
+.qb.qd{border-color:color-mix(in srgb,var(--bad) 45%,var(--line));background:color-mix(in srgb,var(--bad) 10%,var(--panel))}.qb.qd .i{color:var(--bad)}
+.nowc{border:1px solid color-mix(in srgb,var(--acc) 35%,var(--line))!important;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 9%,var(--card)),var(--card) 60%)!important}
+.nowg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:12px}
+.nwi{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--text);transition:border-color .15s,transform .15s}
+.nwi:hover{border-color:color-mix(in srgb,var(--acc) 55%,var(--line));transform:translateY(-1px)}
+.nwa{font-size:15px;padding:2px 8px;border-radius:8px;margin-left:-8px}.nwi .sb{width:100%;height:5px}.nwi small{line-height:1.35}
+.cnt{display:inline-block;min-width:18px;padding:0 6px;margin-left:2px;border-radius:99px;background:color-mix(in srgb,currentColor 18%,transparent);font-size:11px}
+.wn{display:grid;gap:12px;margin-top:6px}.wni{display:flex;gap:12px;align-items:flex-start;padding:10px;border-radius:12px;background:var(--panel2)}.wne{font-size:22px;line-height:1}.wni p{margin-top:2px}
+.bnav{display:none}
+@media(max-width:760px){
+ .bnav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:34;display:flex;gap:2px;padding:6px;border-radius:20px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 90%,transparent);backdrop-filter:blur(16px) saturate(160%);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+ .bnav button{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 6px;border:0;border-radius:14px;background:none;color:var(--muted);font-size:10.5px;font-weight:700}
+ .bnav button .i{width:21px;height:21px}
+ .bnav button[aria-current=page]{color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+ .bnav .badge{position:absolute;top:2px;left:calc(50% + 6px);margin:0}
+ .sos{bottom:calc(88px + env(safe-area-inset-bottom))!important;font-size:0;gap:0;width:56px;height:56px;padding:0;justify-content:center}.sos .i{width:26px;height:26px}
+ main{padding-bottom:180px!important}#toasts{bottom:calc(150px + env(safe-area-inset-bottom))!important}
+ .nowg{grid-template-columns:1fr 1fr}.nwa{font-size:13.5px}
+}
 </style>
 </head>
 <body>
@@ -291,7 +314,7 @@ addEventListener('input',e=>{if(e.target.getAttribute&&e.target.getAttribute('ar
 let lastFocus=null;
 function modal(title,body,save,label='Guardar'){lastFocus=document.activeElement;$('#modalRoot').innerHTML=`<div class="mb" onmousedown="if(event.target===this)closeModal()"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="mh"><h3 id="mt">${title}</h3><button class="ib" onclick="closeModal()" aria-label="Cerrar">${ic('x')}</button></div>${body}<div class="ma"><button class="btn s" onclick="closeModal()">Cancelar</button>${save?`<button class="btn" id="msave">${label}</button>`:''}</div></div></div>`;
  if(save)$('#msave').onclick=save;Snd.play('open');($('.modal input,.modal select,.modal textarea')||$('.modal button')).focus()}
-function closeModal(){$('#modalRoot').innerHTML='';lastFocus&&lastFocus.focus&&lastFocus.focus()}
+function closeModal(){$('#modalRoot').innerHTML='';lastFocus&&lastFocus.focus&&lastFocus.focus({preventScroll:true})}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modalRoot').firstChild&&!$('#modalRoot .mb[data-lock]'))closeModal()});
 const confirmBox=(t,m,fn)=>modal(t,`<p class="muted">${m}</p>`,()=>{closeModal();fn()},'Confirmar');
 const head=(t,s,a='')=>`<div class="head"><div><div class="eyebrow">Gestión institucional</div><h2>${t}</h2><p>${s}</p></div>${a}</div>`;
@@ -351,9 +374,9 @@ function helpModal(){modal('Solicitar ayuda',`<div class="field"><label for="ht"
 async function helpStep(id){const h=helps.find(x=>String(x.id)===String(id));if(!h||!isSup())return;
  if(h.st==='Pendiente'){if(sb){const{error}=await sb.rpc('advance_help',{p_id:h.id,p_note:null});if(error)return toast('No se pudo tomar la solicitud.','er');await loadT('helps')}else{h.st='En atención';h.by=user.name;h.tk=new Date()}log('Tomó solicitud de '+h.who);Snd.play('accepted');toast('Solicitud aceptada.','ok');return go('help')}
  modal('Resolver solicitud',`<div class="field"><label for="hn">Registro de resolución</label><textarea id="hn" rows="3" maxlength="300" placeholder="¿Qué se hizo?"></textarea></div>`,async()=>{const n=$('#hn').value.trim();if(n.length<3)return bad('hn','Registrá cómo se resolvió.');if(sb){const{error}=await sb.rpc('advance_help',{p_id:h.id,p_note:n});if(error)return toast('No se pudo resolver la solicitud.','er');await loadT('helps')}else{h.st='Resuelta';h.rs=new Date();h.note=n}log('Resolvió solicitud de '+h.who);closeModal();Snd.play('resolved');toast('Solicitud resuelta.','ok');go('help')},'Marcar resuelta')}
-function helpPg(){const list=isSup()?helps:helps.filter(h=>h.who===user.name),sp=h=>`<span class="pill ${h.st==='Pendiente'?'w':h.st==='Resuelta'?'':'b'}">${h.st}</span>`;
+let hf='open';function helpPg(){const all0=isSup()?helps:helps.filter(h=>h.who===user.name),list=all0.filter(h=>hf==='all'||(hf==='open'?h.st!=='Resuelta':h.st===hf)),sp=h=>`<span class="pill ${h.st==='Pendiente'?'w':h.st==='Resuelta'?'':'b'}">${h.st}</span>`;
  out(head('Centro de alertas',isSup()?'Gestioná las solicitudes del personal.':'Tu historial de solicitudes.',`<button class="btn" onclick="helpModal()">${ic('plus')} Nueva solicitud</button>${isTop()?` <button class="btn s" onclick="clearHelps()">Vaciar todas</button>`:''}`)+(isSup()?`<div class="g stats">${stat('Pendientes',pend().length,'bell','Sin atender',0)}${stat('Urgentes',urg().length,'mega','Prioridad alta',1)}${stat('En atención',helps.filter(h=>h.st==='En atención').length,'help','En curso',2)}${stat('Resueltas',helps.filter(h=>h.st==='Resuelta').length,'home','Finalizadas',3)}</div>`:'')+
- `<div class="card">${list.length?`<div class="tw"><table><thead><tr><th>Fecha</th><th>Solicitante</th><th>Motivo</th><th>Prioridad</th><th>Estado</th><th>Responsable</th><th>Respuesta</th><th>Resolución</th>${isSup()?'<th></th>':''}</tr></thead><tbody>${list.map(h=>`<tr${h.pri==='Urgente'&&h.st==='Pendiente'?' style="background:color-mix(in srgb,var(--bad) 8%,transparent)"':''}><td>${fd(h.at)}</td><td>${esc(h.who)}<div class="muted sm">${ROLES[h.role]}</div></td><td>${esc(h.type)}<div class="muted sm">${esc(h.det)}</div></td><td><span class="pill ${h.pri==='Urgente'?'r':'b'}">${h.pri}</span></td><td>${sp(h)}</td><td>${esc(h.by||'—')}</td><td>${dur(h.at,h.tk)}</td><td>${h.rs?esc(h.note)+`<div class="muted sm">${fd(h.rs)}</div>`:'—'}</td>${isSup()?`<td>${h.st!=='Resuelta'?`<button class="btn sm" onclick="helpStep('${h.id}')">${h.st==='Pendiente'?'Tomar':'Resolver'}</button>`:''}${isTop()?` <button class="btn s sm" aria-label="Eliminar solicitud" onclick="delHelp('${h.id}')">${ic('x')}</button>`:''}</td>`:''}</tr>`).join('')}</tbody></table></div>`:emptyBox('help','Todavía no hay solicitudes.')}</div>`)}
+ `<div class="bar" role="group" aria-label="Filtrar solicitudes">${[['open','Abiertas',all0.filter(h=>h.st!=='Resuelta').length],['Pendiente','Pendientes',all0.filter(h=>h.st==='Pendiente').length],['En atención','En atención',all0.filter(h=>h.st==='En atención').length],['Resuelta','Resueltas',all0.filter(h=>h.st==='Resuelta').length],['all','Todas',all0.length]].map(([k,l,n])=>`<button class="btn ${hf===k?'':'s'} sm" aria-pressed="${hf===k}" onclick="hf='${k}';helpPg()">${l} <span class="cnt">${n}</span></button>`).join('')}</div><div class="card">${list.length?`<div class="tw"><table><thead><tr><th>Fecha</th><th>Solicitante</th><th>Motivo</th><th>Prioridad</th><th>Estado</th><th>Responsable</th><th>Respuesta</th><th>Resolución</th>${isSup()?'<th></th>':''}</tr></thead><tbody>${list.map(h=>`<tr${h.pri==='Urgente'&&h.st==='Pendiente'?' style="background:color-mix(in srgb,var(--bad) 8%,transparent)"':''}><td>${fd(h.at)}<div class="muted sm">hace ${ago2(h.at).replace(/^ahora$/,'instantes')}</div></td><td>${esc(h.who)}<div class="muted sm">${ROLES[h.role]}</div></td><td>${esc(h.type)}<div class="muted sm">${esc(h.det)}</div></td><td><span class="pill ${h.pri==='Urgente'?'r':'b'}">${h.pri}</span></td><td>${sp(h)}</td><td>${esc(h.by||'—')}</td><td>${dur(h.at,h.tk)}</td><td>${h.rs?esc(h.note)+`<div class="muted sm">${fd(h.rs)}</div>`:'—'}</td>${isSup()?`<td>${h.st!=='Resuelta'?`<button class="btn sm" onclick="helpStep('${h.id}')">${h.st==='Pendiente'?'Tomar':'Resolver'}</button>`:''}${isTop()?` <button class="btn s sm" aria-label="Eliminar solicitud" onclick="delHelp('${h.id}')">${ic('x')}</button>`:''}</td>`:''}</tr>`).join('')}</tbody></table></div>`:emptyBox('help',all0.length?'No hay solicitudes con este filtro.':'Todavía no hay solicitudes.')}</div>`)}
 /* ===== Plantillas (constructor) ===== */
 const FT={text:'Texto',number:'Número',select:'Selector',date:'Fecha',check:'Casilla',section:'Sección'};let draft=null;
 const tplPg=()=>{draft=null;out(head('Formularios','Formularios para registrar movimientos de inventario.',(isAdmin()?`<button class="btn" onclick="builder()">${ic('plus')} Crear plantilla</button>`:''))+`<div class="g three">${tpls.map((t,i)=>t.sheet&&t.sheet.kind==='cron'?'':`<div class="card" style="--n:${i}"><div class="si">${ic('form')}</div><h3 style="margin-top:12px">${esc(t.name)}</h3><p class="muted sm" style="margin-bottom:12px">${esc(t.desc||'Sin descripción')} · ${t.sheet?'hoja de cálculo':t.fields.length+' campos'}</p><button class="btn s sm" onclick="tplView(${i})">Vista previa</button>${t.sheet&&isAdmin()?` <button class="btn s sm" onclick="editSheet(${i})">Editar</button>`:''}${isAdmin()?` <button class="btn s sm" aria-label="Eliminar plantilla" onclick="delTpl(${i})">${ic('x')}</button>`:''}</div>`).join('')}</div>`)};
@@ -856,6 +879,68 @@ function appCard(){const ios=isIOS(),np=('Notification' in window)?Notification.
  const nt=np==='granted'?(pushOk?'<p class="sm"><span class="pill">Activadas</span> Las alertas y el protocolo te llegan como notificación <b>aunque la app esté cerrada</b>.</p>':'<p class="sm"><span class="pill w">Solo con la app abierta</span> Las notificaciones están permitidas, pero este celular todavía no quedó registrado para recibirlas con la app cerrada.</p><button class="btn s sm" onclick="pushSync().then(()=>toast(pushOk?\'Listo: vas a recibir avisos con la app cerrada.\':\'No se pudo registrar. Avisá a quien administra el sistema.\',pushOk?\'ok\':\'er\'))">Reintentar</button>'):np==='denied'?'<p class="muted sm">Las notificaciones están bloqueadas. Habilitalas desde los ajustes del navegador para este sitio.</p>':np==='no'?(ios&&!isStd()?'<p class="muted sm">En iPhone primero instalá la app; después vas a poder activar las notificaciones.</p>':'<p class="muted sm">Este navegador no permite notificaciones.</p>'):`<button class="btn s sm" onclick="notifAsk()">${ic('bell')} Activar notificaciones</button>`;
  return`<div class="card"><h3>Usar como app</h3><p class="muted sm" style="margin-bottom:10px">Instalá Brisa en el celular o la compu: queda con su ícono, se abre a pantalla completa y abre aunque se corte internet un rato.</p>${inst}<h3 style="margin-top:18px">Notificaciones del sistema</h3>${nt}<p class="muted sm" style="margin-top:8px">Dejá el celular con sonido. Si el ahorro de batería es muy agresivo, algunos avisos pueden demorarse; para puestos fijos usá también el <b>Modo guardia</b>.</p></div>`}
 {const _sp=setPg;setPg=function(){_sp();const g=$('#page .g.two');if(g)g.insertAdjacentHTML('afterbegin',appCard())}}
+</script>
+<script>
+/* ===== Mejoras de calidad de vida (QoL v1) ===== */
+const QOL_V='qol1',DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+/* --- Ahora mismo: qué hace cada grupo según el cronograma --- */
+function cronNow(t,now,d){const s=t.sheet,rows=[];for(let r=1;r<s.R;r++){const tm=String(s.cells[r+',0']||'').match(/(\d{1,2}):(\d{2})/g)||[];if(!tm.length)continue;const mm=tm.map(x=>{const[a,b]=x.split(':');return+a*60+ +b});rows.push({s:mm[0],e:mm[1]||null,v:String(s.cells[r+','+d]||'').trim()})}
+ rows.sort((a,b)=>a.s-b.s);rows.forEach((x,i)=>{if(x.e==null||x.e<=x.s){const n=rows.slice(i+1).find(y=>y.s>x.s);x.e=n?n.s:x.s+45}});
+ const act=rows.filter(x=>x.v),cur=act.filter(x=>x.s<=now&&now<x.e).pop(),nx=act.find(x=>x.s>=(cur?cur.e:now)&&(!cur||x.v!==cur.v))||act.find(x=>x.s>now);
+ return{cur,nx,first:act[0],last:act[act.length-1]}}
+function nowInner(){const dt=new Date(),d=dt.getDay(),now=dt.getHours()*60+dt.getMinutes(),L=crons();
+ const top=`<div class="row" style="justify-content:space-between;flex-wrap:wrap"><h3 style="margin:0">⏱ Ahora mismo</h3><span class="muted sm">${DIAS[d]} · ${hm(now)}</span></div>`;
+ if(!L.length)return top+'<p class="muted sm" style="margin-top:10px">Todavía no hay cronogramas cargados.</p>';
+ if(d<1||d>5)return top+'<p class="muted sm" style="margin-top:10px">Hoy es fin de semana: no hay actividades. ¡A descansar! ☀️</p>';
+ return top+`<div class="nowg">${L.map(t=>{const g=gname(t).split(' · ')[0],{cur,nx,first,last}=cronNow(t,now,d);let main,sub,pc=0,st='';
+  if(cur){main=cur.v;pc=Math.min(100,Math.max(0,(now-cur.s)/(cur.e-cur.s)*100));sub=`hasta ${hm(cur.e)} · faltan ${cur.e-now} min`+(nx?` · después: <b>${esc(nx.v)}</b>`:'');st=tcs(cur.v)}
+  else if(first&&now<first.s){main='Todavía no empezó';sub=`a las ${hm(first.s)}: <b>${esc(first.v)}</b>`}
+  else if(last&&now>=last.e){main='Jornada terminada';sub='Hasta mañana 👋'}
+  else{main='Entre actividades';sub=nx?`a las ${hm(nx.s)}: <b>${esc(nx.v)}</b>`:''}
+  return`<button class="nwi" onclick="schedSel=${crons().indexOf(t)};go('schedule')" aria-label="Ver cronograma de ${esc(g)}"><span class="muted sm">${esc(g)}</span><b class="nwa" style="${st}">${esc(main)}</b>${cur?`<span class="sb"><i style="width:${pc}%;background:var(--acc)"></i></span>`:''}<small class="muted">${sub}</small></button>`}).join('')}</div>`}
+const nowCard=()=>`<div class="card nowc" id="nowc" style="margin-top:16px">${nowInner()}</div>`;
+setInterval(()=>{const e=document.getElementById('nowc');if(e&&page==='home')e.innerHTML=nowInner()},30000);
+/* --- Accesos rápidos según el rol --- */
+function quick(){const q=[['help','Pedir ayuda',"helpModal()",'d']];
+ if(canAtt())q.push(['check','Tomar asistencia',"go('attendance')",'']);
+ q.push(['swap','Registrar material',"movModal()",'']);
+ if(isAdmin())q.push(['mega','Publicar aviso',"newsModal()",''],['alert','Protocolo',"protoModal()",'d']);
+ if(isSup()&&pend().length)q.unshift(['bell','Atender ('+pend().length+')',"go('help')",'d']);
+ q.push(['bug','Reportar un problema',"fbModal()",'']);
+ return`<div class="qk" role="toolbar" aria-label="Accesos rápidos">${q.map(([i,l,f,c])=>`<button class="qb ${c?'qd':''}" onclick="${f}">${ic(i)}<span>${l}</span></button>`).join('')}</div>`}
+{const _w=widgets;widgets=function(){return quick()+nowCard()+_w()}}
+/* --- Barra inferior en el celular --- */
+function navBar(){let b=document.getElementById('bnav');const app=document.getElementById('app');if(!app)return;
+ if(!b){b=document.createElement('nav');b.id='bnav';b.className='bnav';b.setAttribute('aria-label','Navegación rápida');app.appendChild(b)}
+ const third=canAtt()?['attendance','Asistencia','check']:isMat()?['inventory','Materiales','box']:['notifications','Avisos','bell'],
+  it=[['home','Inicio','home'],['help','Alertas','help'],third,['schedule','Cronograma','cal'],['__more','Más','grid']],p=myPend().length;
+ const sig=it.map(x=>x[0]).join()+page+p;if(b.dataset.sig===sig)return;b.dataset.sig=sig;
+ b.innerHTML=it.map(([k,l,i])=>`<button ${k===page?'aria-current="page"':''} onclick="${k==='__more'?'cmdOpen()':`go('${k}')`}">${ic(i)}<span>${l}</span>${k==='help'&&p?`<span class="badge">${p}</span>`:''}</button>`).join('')}
+/* --- Número en el ícono de la app instalada --- */
+function appBadge(){try{if(!navigator.setAppBadge)return;const n=$('#app').classList.contains('hidden')?0:(isSup()?pend().length:0)+(sb?unread():0);n?navigator.setAppBadge(n):navigator.clearAppBadge()}catch(e){}}
+/* --- Recordar el grupo elegido en Asistencia y Cronograma --- */
+att.grp=store.get('brisa-grp',att.grp);if(!GRP.includes(att.grp))att.grp=GRP[0];schedSel=store.get('brisa-sched',0);
+{const _r=refresh;refresh=function(){_r();try{navBar();appBadge()}catch(e){}}}
+{const _a=attList;attList=function(){_a();store.set('brisa-grp',att.grp)}}{const _s=schedPg;schedPg=function(){_s();store.set('brisa-sched',schedSel)}}
+{const _lo=logout;logout=async function(){const r=await _lo();try{$('#modalRoot').innerHTML='';cmdClose();$('#bellp').classList.add('hidden');$('#uov').innerHTML='';navigator.clearAppBadge&&navigator.clearAppBadge()}catch(e){}return r}}
+/* --- Ventana "¿Qué hay de nuevo?" (una sola vez por versión) --- */
+function whatsNew(force,tries=0){if(!force&&store.get('brisa-news',null)===QOL_V)return;
+ if($('#modalRoot').firstChild||!$('#lock').classList.contains('hidden')||$('#app').classList.contains('hidden')){if(tries<10)setTimeout(()=>whatsNew(force,tries+1),3000);return}
+ store.set('brisa-news',QOL_V);
+ modal('✨ ¿Qué hay de nuevo en Brisa?',`<div class="wn">${[
+  ['⏱','Ahora mismo','En el Inicio ves qué está haciendo cada grupo, cuánto falta y qué viene después. Tocá un grupo para abrir su cronograma.'],
+  ['⚡','Accesos rápidos','Botones arriba del Inicio para lo que más usás: pedir ayuda, tomar asistencia, registrar material y más.'],
+  ['📱','Barra inferior en el celular','Inicio, Alertas, Cronograma y tu sección principal siempre a un toque, sin volver al Inicio.'],
+  ['🔎','Filtros en Alertas','Abiertas, Pendientes, En atención o Resueltas, y cuánto tiempo pasó desde cada pedido.'],
+  ['🔔','Avisos con la app cerrada','Las urgencias y el protocolo te llegan como notificación aunque Brisa esté cerrada (activalo en Ajustes).'],
+  ['🔴','Número en el ícono','La app instalada muestra cuántas solicitudes y avisos tenés pendientes.'],
+  ['🧠','Brisa recuerda tu grupo','Asistencia y Cronograma abren en el último grupo que elegiste.']
+ ].map(([e,t,d])=>`<div class="wni"><span class="wne">${e}</span><div><b>${t}</b><p class="muted sm">${d}</p></div></div>`).join('')}</div>`,()=>closeModal(),'¡Genial!');
+ const c=$('#modalRoot .ma .btn.s');if(c)c.remove();Snd.play('accepted')}
+{const _st=start;start=function(n,r){_st(n,r);setTimeout(()=>whatsNew(false),1200)}}
+/* Si aparece la pantalla de ingreso (salir, sesión vencida), se cierra cualquier ventana que haya quedado abierta */
+new MutationObserver(()=>{if(!$('#login').classList.contains('hidden')){if($('#modalRoot').firstChild)$('#modalRoot').innerHTML='';cmdClose();$('#bellp').classList.add('hidden');$('#uov').innerHTML='';try{navigator.clearAppBadge&&navigator.clearAppBadge()}catch(e){}}}).observe($('#login'),{attributes:true,attributeFilter:['class']});
 </script>
 </body>
 </html>
