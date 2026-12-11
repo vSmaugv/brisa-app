@@ -1,0 +1,14 @@
+# Brisa · Gestión de verano
+
+App web para el personal de la escuela de verano: alertas, materiales, asistencia, cronogramas y equipo.
+
+## Archivos
+- `index.html`: la app completa.
+- `manifest.webmanifest`, `sw.js` e íconos: permiten instalarla como app y abrirla sin conexión.
+- `supabase/`: scripts para correr una vez en el SQL Editor de Supabase.
+  - `cronogramas.sql`: carga los cronogramas de cada grupo.
+  - `eliminar-usuarios.sql`: habilita eliminar cuentas (la de Genadev queda protegida).
+
+## Falta subir
+- `supabase.js` (librería de Supabase, v2.75.1)
+- `emergenciainicio.mp3` y `emergencialarga.mp3` (sonidos del protocolo)
