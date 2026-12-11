@@ -238,6 +238,88 @@ tbody tr{transition:background .12s}
  main{padding-bottom:180px!important}#toasts{bottom:calc(150px + env(safe-area-inset-bottom))!important}
  .nowg{grid-template-columns:1fr 1fr}.nwa{font-size:13.5px}
 }
+/* ===== Versión para celulares ===== */
+.mtitle{display:none}
+@media(max-width:760px){
+ body{font-size:15px}
+ .top{gap:6px!important;padding:8px 12px!important}
+ .top .cmdbtn,.top .ib[onclick="toggleTheme()"],.top .ib[onclick="logout()"],#pbtn{display:none!important}
+ .mtitle{display:block;flex:1;min-width:0;font-weight:800;font-size:18px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .top>.row{margin-left:0!important}.top .av{cursor:pointer;width:36px;height:36px}
+ #crumb,.sos,#page>.hero{display:none!important}
+ main{padding:0 14px 120px!important}
+ /* encabezados de sección compactos */
+ #page .head{background:none!important;border:0!important;box-shadow:none!important;padding:2px 0 0!important;margin-bottom:12px;gap:8px}
+ #page .head .eyebrow,#page .head h2{display:none}#page .head p{margin:0;font-size:13px}
+ #page .head>div:first-child{flex:1 1 100%}#page .head>.btn,#page .head>.pill{flex:1 1 auto;justify-content:center;padding:11px 12px}
+ /* números en una fila deslizable */
+ #page .g.stats{display:flex;gap:8px;overflow-x:auto;margin:0 -14px 12px;padding:2px 14px 4px;scrollbar-width:none}#page .g.stats::-webkit-scrollbar{display:none}
+ #page .g.stats>.card{flex:0 0 auto;min-width:104px;padding:10px 12px!important;border-radius:14px!important}
+ #page .g.stats .si,#page .g.stats .card>.muted.sm:last-child{display:none}#page .g.stats .sv{font-size:24px;margin:2px 0 0}
+ #page .g.stats .card .row span b{font-weight:700;font-size:12px}
+ .bar{gap:6px}.bar select,.bar .search{max-width:none;flex:1 1 140px}#il,#page .bar .seg{display:none}
+ #page .bar:has(>.btn.sm){flex-wrap:nowrap;overflow-x:auto;margin:0 -14px 12px;padding:2px 14px;scrollbar-width:none}#page .bar>.btn.sm{flex:none}
+ .card{padding:14px}.g.two,.g.three{gap:12px}
+ /* ventanas como hojas desde abajo */
+ .mb{align-items:end!important;padding:0!important}
+ .mb>.modal{width:100%!important;max-width:100%!important;border-radius:24px 24px 0 0!important;max-height:92vh;padding:18px 18px calc(20px + env(safe-area-inset-bottom))!important;animation:mup .22s both!important}
+ .mb>.modal .ma{position:sticky;bottom:-20px;background:var(--panel);padding:12px 0 4px;margin-top:10px}.mb>.modal .ma .btn{flex:1;justify-content:center;padding:13px}
+ @keyframes mup{from{transform:translateY(40px);opacity:0}}
+ /* barra inferior */
+ .bnav{padding:6px 6px!important;border-radius:22px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important}
+ .bnav{align-items:flex-end}.bnav button{font-size:11px!important;height:54px;justify-content:center}
+ .bnav .bhelp{flex:1.1;color:#fff!important;height:auto;margin-top:-26px;background:none!important}
+ .bnav .bhelp .i{width:54px!important;height:54px!important;padding:14px;border-radius:50%;background:#dc2626;color:#fff;box-shadow:0 8px 22px rgba(220,38,38,.45),0 0 0 4px var(--panel);box-sizing:border-box}
+ .bnav .bhelp span{color:#dc2626;margin-top:-2px}
+ /* Inicio */
+ .mhi{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:6px 0 14px}.mhi h2{font-size:26px;line-height:1.1}.mhi .pill{white-space:nowrap}
+ .mstat{width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:16px;border-radius:18px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
+ .mstat b{display:block;font-size:16px}.mstat small{color:var(--muted)}.msi{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center}.msi .i{width:24px;height:24px}
+ .mstat.ok .msi{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}.mstat.warn{border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}.mstat.warn .msi{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+ .mstat.bad{background:#dc2626;border-color:#dc2626;color:#fff;animation:glow 1.4s infinite}.mstat.bad small{color:#fee2e2}.mstat.bad .msi{background:rgba(255,255,255,.2);color:#fff}
+ .msec{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 8px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+ .msec button{border:0;background:none;color:var(--acc);font-weight:700;font-size:13px;text-transform:none;letter-spacing:0}
+ .mq{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ .mq button{display:flex;align-items:center;gap:10px;padding:14px 12px;border-radius:16px;border:1px solid var(--line);background:var(--panel);color:var(--text);text-align:left;font-size:14px}
+ .mqi{width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c)}
+ .mlistc{display:grid;gap:8px}
+ .mrow{position:relative;overflow:hidden;width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--text);text-align:left}
+ .mg{width:58px;flex:none;font-weight:800;font-size:13px;line-height:1.15;color:var(--muted)}.mrt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}.mrt b{font-size:14.5px}
+ .mchip{display:inline-block;padding:3px 9px;border-radius:8px;font-weight:800;font-size:13px;background:var(--panel2)}
+ .mprog{position:absolute;left:0;bottom:0;height:3px;background:var(--acc)}.mpad{padding:12px}
+ /* Cronograma */
+ .mchips,.mdays{display:flex;gap:6px;overflow-x:auto;margin:0 -14px 10px;padding:2px 14px;scrollbar-width:none}.mchips::-webkit-scrollbar{display:none}
+ .mchips button,.mdays button{flex:none;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-weight:700;font-size:13px}
+ .mdays{margin-bottom:12px}.mdays button{flex:1;text-transform:capitalize;position:relative}.mdays i{position:absolute;bottom:3px;left:50%;width:5px;height:5px;margin-left:-2px;border-radius:50%;background:var(--acc)}
+ .mchips .on,.mdays .on{background:var(--c,var(--acc));border-color:transparent;color:var(--ct,#fff)}.mdays .on i{background:currentColor}
+ .mcard{border:1px solid var(--line);border-radius:18px;background:var(--panel);overflow:hidden}.mch{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px;border-bottom:1px solid var(--line)}
+ .mslot{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line)}.mslot:last-child{border:0}
+ .mtm{width:92px;flex:none;font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--muted);font-weight:700}.mslot .mchip{white-space:normal}
+ .mslot.now{background:color-mix(in srgb,var(--acc) 10%,transparent);box-shadow:inset 4px 0 var(--acc)}
+ /* Materiales y Alertas */
+ .mitem,.mreq{padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--panel)}
+ .mih{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:2px}.mih b{font-size:15.5px}
+ .mav{font-weight:800;font-size:20px;color:var(--ok)}.mav small{font-size:12px;color:var(--muted)}.mav.warn{color:var(--warn)}.mav.bad{color:var(--bad)}
+ .mitem .sb{margin:10px 0}.mia{display:flex;gap:8px}.mia .btn:first-child{flex:1;justify-content:center;padding:10px}
+ .mreq p{margin:8px 0;font-size:14.5px}.mreq.urg{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--panel))}
+ .mrf{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mrf .btn{padding:9px 16px}.mres{margin-top:10px;padding:10px;border-radius:10px;background:color-mix(in srgb,var(--ok) 10%,transparent);font-size:13.5px}
+ /* Asistencia */
+ .mstu{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel)}.mstu b{font-size:14.5px;min-width:0}
+ .mstu.done{border-color:color-mix(in srgb,var(--ok) 35%,var(--line))}
+ .mseg{display:flex;gap:4px;flex:none}.mseg button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-weight:800}
+ .mseg .a-P[aria-pressed=true]{background:var(--ok);color:#fff;border-color:transparent}.mseg .a-A[aria-pressed=true]{background:var(--bad);color:#fff;border-color:transparent}
+ .mseg .a-T[aria-pressed=true]{background:var(--warn);color:#000;border-color:transparent}.mseg .a-J[aria-pressed=true]{background:var(--acc);color:#fff;border-color:transparent}.mseg .med{width:34px;background:none;border:0;color:var(--muted)}
+ /* Equipo: ocultar la explicación de roles */
+ .card:has(#ul)+.g.three{display:none}
+ /* Menú Más */
+ .msheet{padding-top:8px!important}.grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
+ .mu{display:flex;align-items:center;gap:12px;padding:4px 2px 12px;border-bottom:1px solid var(--line)}.mu>div:nth-child(2){flex:1}
+ .mst{margin:16px 2px 8px;font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--muted)}
+ .mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+ .mgi{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 2px;border:0;border-radius:14px;background:none;color:var(--text);font-size:11.5px;font-weight:700;line-height:1.2;text-align:center}
+ .mgi:active{background:var(--panel2)}.mgic{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:var(--c);color:var(--ct,#fff)}.mgic .i{width:22px;height:22px}.mgi .badge{position:absolute;top:4px;right:10px;margin:0}
+ .mlist{display:grid;gap:4px}.mli{display:flex;align-items:center;gap:12px;padding:13px 12px;border:0;border-radius:12px;background:var(--panel2);color:var(--text);font-weight:700;text-align:left}.mli.dng{color:var(--bad)}
+}
 </style>
 </head>
 <body>
@@ -882,7 +964,7 @@ function appCard(){const ios=isIOS(),np=('Notification' in window)?Notification.
 </script>
 <script>
 /* ===== Mejoras de calidad de vida (QoL v1) ===== */
-const QOL_V='qol1',DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const QOL_V='qol2',DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 /* --- Ahora mismo: qué hace cada grupo según el cronograma --- */
 function cronNow(t,now,d){const s=t.sheet,rows=[];for(let r=1;r<s.R;r++){const tm=String(s.cells[r+',0']||'').match(/(\d{1,2}):(\d{2})/g)||[];if(!tm.length)continue;const mm=tm.map(x=>{const[a,b]=x.split(':');return+a*60+ +b});rows.push({s:mm[0],e:mm[1]||null,v:String(s.cells[r+','+d]||'').trim()})}
@@ -929,9 +1011,10 @@ function whatsNew(force,tries=0){if(!force&&store.get('brisa-news',null)===QOL_V
  if($('#modalRoot').firstChild||!$('#lock').classList.contains('hidden')||$('#app').classList.contains('hidden')){if(tries<10)setTimeout(()=>whatsNew(force,tries+1),3000);return}
  store.set('brisa-news',QOL_V);
  modal('✨ ¿Qué hay de nuevo en Brisa?',`<div class="wn">${[
+  ['📱','Nueva versión para celulares','Diseño propio para el teléfono: letras y botones más grandes, menos cosas por pantalla, cronograma día por día y el botón rojo de Ayuda siempre en el centro de la barra de abajo. Tocá tu foto o “Más” para ver todas las secciones.'],
   ['⏱','Ahora mismo','En el Inicio ves qué está haciendo cada grupo, cuánto falta y qué viene después. Tocá un grupo para abrir su cronograma.'],
   ['⚡','Accesos rápidos','Botones arriba del Inicio para lo que más usás: pedir ayuda, tomar asistencia, registrar material y más.'],
-  ['📱','Barra inferior en el celular','Inicio, Alertas, Cronograma y tu sección principal siempre a un toque, sin volver al Inicio.'],
+  
   ['🔎','Filtros en Alertas','Abiertas, Pendientes, En atención o Resueltas, y cuánto tiempo pasó desde cada pedido.'],
   ['🔔','Avisos con la app cerrada','Las urgencias y el protocolo te llegan como notificación aunque Brisa esté cerrada (activalo en Ajustes).'],
   ['🔴','Número en el ícono','La app instalada muestra cuántas solicitudes y avisos tenés pendientes.'],
@@ -941,6 +1024,73 @@ function whatsNew(force,tries=0){if(!force&&store.get('brisa-news',null)===QOL_V
 {const _st=start;start=function(n,r){_st(n,r);setTimeout(()=>whatsNew(false),1200)}}
 /* Si aparece la pantalla de ingreso (salir, sesión vencida), se cierra cualquier ventana que haya quedado abierta */
 new MutationObserver(()=>{if(!$('#login').classList.contains('hidden')){if($('#modalRoot').firstChild)$('#modalRoot').innerHTML='';cmdClose();$('#bellp').classList.add('hidden');$('#uov').innerHTML='';try{navigator.clearAppBadge&&navigator.clearAppBadge()}catch(e){}}}).observe($('#login'),{attributes:true,attributeFilter:['class']});
+</script>
+<script>
+/* ===== Versión para celulares (no cambia nada en computadoras) ===== */
+const isMob=()=>matchMedia('(max-width:760px)').matches;
+let msDay=null;
+/* --- Barra superior: título de la sección; el avatar abre el menú --- */
+(()=>{const b=document.querySelector('.top .brandbtn');if(b&&!document.getElementById('mtitle')){const t=document.createElement('span');t.id='mtitle';t.className='mtitle';b.after(t)}
+ const av=document.getElementById('av');if(av){av.setAttribute('role','button');av.tabIndex=0;av.setAttribute('aria-label','Abrir menú');av.onclick=()=>{if(isMob())moreSheet()}}})();
+/* --- Menú "Más" como hoja desde abajo --- */
+function moreSheet(){if(!$('#lock').classList.contains('hidden'))return;const secs=[];NAV.forEach(n=>{if(n.length===1)secs.push([n[0],[]]);else if(navOk(n))secs[secs.length-1][1].push(n)});const p=myPend().length;
+ $('#cmd').innerHTML=`<div class="mb" onmousedown="if(event.target===this)cmdClose()"><div class="modal msheet" role="dialog" aria-modal="true" aria-label="Menú"><div class="grab"></div>
+ <div class="mu"><div class="av">${esc((user.name||'?')[0].toUpperCase())}</div><div><b>${esc(user.name)}</b><div class="muted sm">${esc(ROLES[user.role]||'')}</div></div><button class="ib" onclick="cmdClose()" aria-label="Cerrar">${ic('x')}</button></div>
+ ${secs.filter(x=>x[1].length).map(([t,l])=>`<div class="mst">${esc(t)}</div><div class="mgrid">${l.map(n=>`<button class="mgi" onclick="cmdClose();go('${n[0]}')" style="--c:${SC[n[0]]||'#6366f1'};--ct:${ctext(SC[n[0]]||'#6366f1')}"><span class="mgic">${ic(n[2])}</span><span>${esc(n[1])}</span>${n[0]==='help'&&p?`<span class="badge">${p}</span>`:''}</button>`).join('')}</div>`).join('')}
+ <div class="mst">OPCIONES</div><div class="mlist">${isAdmin()?`<button class="mli dng" onclick="cmdClose();protoModal()">${ic('alert')}<span>Activar protocolo de emergencia</span></button>`:''}<button class="mli" onclick="cmdClose();cmdOpen()">${ic('search')}<span>Buscar sección o acción</span></button><button class="mli" onclick="toggleTheme();moreSheet()">${ic('sun')}<span>Tema ${document.documentElement.dataset.theme==='dark'?'claro':'oscuro'}</span></button><button class="mli" onclick="cmdClose();whatsNew(true)">${ic('mega')}<span>Novedades</span></button><button class="mli" onclick="cmdClose();logout()">${ic('out')}<span>Cerrar sesión</span></button></div></div></div>`;Snd.play('open')}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#cmd').firstChild)cmdClose()});
+/* --- Barra inferior: con botón central de ayuda --- */
+{const _nb=navBar;navBar=function(){if(!isMob()){const b=document.getElementById('bnav');if(b)b.innerHTML='';return}let b=document.getElementById('bnav');const app=document.getElementById('app');if(!app)return;
+ if(!b){b=document.createElement('nav');b.id='bnav';b.className='bnav';b.setAttribute('aria-label','Navegación');app.appendChild(b)}
+ const p=myPend().length,sig='m'+page+p;if(b.dataset.sig===sig)return;b.dataset.sig=sig;
+ const it=(k,l,i,f)=>`<button ${k===page?'aria-current="page"':''} onclick="${f||`go('${k}')`}">${ic(i)}<span>${l}</span>${k==='help'&&p?`<span class="badge">${p}</span>`:''}</button>`;
+ b.innerHTML=it('home','Inicio','home')+it('help','Alertas','bell')+`<button class="bhelp" onclick="helpModal()" aria-label="Pedir ayuda">${ic('help')}<span>Ayuda</span></button>`+it('schedule','Cronograma','cal')+it('__more','Más','grid','moreSheet()')}}
+/* --- Título y detalles según la página --- */
+{const _r=refresh;refresh=function(){_r();try{const t=$('#mtitle');if(t)t.textContent=page==='home'?'Brisa':(PN[page]||'Brisa');document.body.classList.toggle('mob',isMob())}catch(e){}}}
+matchMedia('(max-width:760px)').addEventListener('change',()=>{if(!$('#app').classList.contains('hidden'))go(page)});
+/* --- Inicio para celular --- */
+function mNowRows(){const dt=new Date(),d=dt.getDay(),now=dt.getHours()*60+dt.getMinutes(),L=crons();
+ if(!L.length)return'<p class="muted sm mpad">Todavía no hay cronogramas cargados.</p>';
+ if(d<1||d>5)return'<p class="muted sm mpad">Hoy es fin de semana: no hay actividades. ☀️</p>';
+ return L.map(t=>{const g=gname(t).split(' · ')[0].replace('Grupo ',''),{cur,nx,first,last}=cronNow(t,now,d);let a,sub,st='',pc=0;
+  if(cur){a=cur.v;st=tcs(cur.v);pc=Math.min(100,(now-cur.s)/(cur.e-cur.s)*100);sub=`hasta ${hm(cur.e)}`+(nx?` · luego ${esc(nx.v.toLowerCase())}`:'')}
+  else if(first&&now<first.s){a='Empieza '+hm(first.s);sub=esc(first.v.toLowerCase())}
+  else if(last&&now>=last.e){a='Terminó';sub='hasta mañana'}else{a='—';sub=nx?`${hm(nx.s)} · ${esc(nx.v.toLowerCase())}`:''}
+  return`<button class="mrow" onclick="schedSel=${crons().indexOf(t)};go('schedule')"><span class="mg">${esc(g)}</span><span class="mrt"><b class="mchip" style="${st}">${esc(a)}</b><small class="muted">${sub}</small></span>${cur?`<i class="mprog" style="width:${pc}%"></i>`:''}</button>`}).join('')}
+function mobileHome(){const h=new Date().getHours(),g=h<6?'Buenas noches':h<13?'Buen día':h<20?'Buenas tardes':'Buenas noches',P=myPend(),U=isSup()?urg():[];
+ let stc;if(U.length)stc=`<button class="mstat bad" onclick="go('help')"><span class="msi">${ic('alert')}</span><span><b>${U.length} urgente${U.length>1?'s':''} sin atender</b><small>Tocá para atender ahora</small></span></button>`;
+ else if(P.length)stc=`<button class="mstat warn" onclick="go('help')"><span class="msi">${ic('bell')}</span><span><b>${P.length} solicitud${P.length>1?'es':''} ${isSup()?'esperando':'tuya'+(P.length>1?'s':'')+' pendiente'+(P.length>1?'s':'')}</b><small>${isSup()?'Tocá para verlas':'Ya le llegó a coordinación'}</small></span></button>`;
+ else stc=`<div class="mstat ok"><span class="msi">${ic('check')}</span><span><b>Todo en calma</b><small>No hay solicitudes pendientes</small></span></div>`;
+ const q=[];if(isSup()&&pend().length)q.push(['bell','Atender',"go('help')",'#ef4444']);if(canAtt())q.push(['check','Asistencia',"go('attendance')",'#22c55e']);q.push(['swap','Registrar material',"movModal()",'#0ea5e9']);if(isMat())q.push(['box','Materiales',"go('inventory')",'#f59e0b']);if(isAdmin())q.push(['mega','Publicar aviso',"newsModal()",'#f97316']);q.push(['mega','Avisos',"go('news')",'#f97316']);if(isAdmin())q.push(['alert','Protocolo',"protoModal()",'#b91c1c']);
+ const seen=new Set(),qq=q.filter(x=>!seen.has(x[1])&&seen.add(x[1])).slice(0,6);
+ let w='';if(isSup()){const o=helps.filter(x=>x.st!=='Resuelta').slice(0,3);if(o.length)w+=`<div class="msec"><span>Solicitudes abiertas</span><button onclick="go('help')">Ver todas</button></div><div class="mlistc">${o.map(x=>`<button class="mrow" onclick="go('help')"><span class="mrt"><b>${esc(x.type)} <span class="pill ${x.pri==='Urgente'?'r':'b'}">${x.pri}</span></b><small class="muted">${esc(x.who)} · hace ${ago2(x.at)}</small></span></button>`).join('')}</div>`}
+ if(isMat()){const l=items.filter(i=>i.total&&i.avail/i.total<=.3).slice(0,3);if(l.length)w+=`<div class="msec"><span>Stock bajo</span><button onclick="go('inventory')">Ver</button></div><div class="mlistc">${l.map(i=>`<div class="mrow"><span class="mrt"><b>${esc(i.name)}</b><small class="muted">quedan ${i.avail} de ${i.total}</small></span></div>`).join('')}</div>`}
+ const n=news.slice(0,2);if(n.length)w+=`<div class="msec"><span>Últimos avisos</span><button onclick="go('news')">Ver</button></div><div class="mlistc">${n.map(x=>`<button class="mrow" onclick="go('news')"><span class="mrt"><b>${esc(x.t)}</b><small class="muted">${esc(x.who||'')} · ${fd(x.d)}</small></span></button>`).join('')}</div>`;
+ return`<div class="mhi"><div><div class="muted">${g},</div><h2>${esc(user.name)}</h2></div><span class="pill b">${esc(ROLES[user.role])}</span></div>${stc}
+ <div class="msec"><span>Accesos rápidos</span></div><div class="mq">${qq.map(([i,l,f,c])=>`<button onclick="${f}" style="--c:${c}"><span class="mqi">${ic(i)}</span><b>${l}</b></button>`).join('')}</div>
+ <div class="msec"><span>Ahora mismo</span><small class="muted">${hm(new Date().getHours()*60+new Date().getMinutes())}</small></div><div class="mlistc" id="mnow">${mNowRows()}</div>${w}`}
+{const _h=homePg;homePg=function(){if(!isMob())return _h();out(mobileHome())}}
+setInterval(()=>{const e=document.getElementById('mnow');if(e&&page==='home'&&isMob())e.innerHTML=mNowRows()},30000);
+/* --- Cronograma para celular: un día a la vez, en lista --- */
+{const _s=schedPg;schedPg=function(){if(!isMob())return _s();const L=crons();if(schedSel>=L.length)schedSel=0;const td=new Date().getDay();if(msDay==null)msDay=td>=1&&td<=5?td:1;const t=L[schedSel];
+ if(!t)return out(`<div class="card">${emptyBox('cal','Todavía no hay cronogramas cargados.')}${isAdmin()?`<button class="btn" style="margin-top:10px" onclick="schedNew()">${ic('plus')} Nuevo cronograma</button>`:''}</div>`);
+ const s=t.sheet,rows=[];for(let r=1;r<s.R;r++){const v=String(s.cells[r+','+msDay]||'').trim(),tm=String(s.cells[r+',0']||'').trim();if(v||tm)rows.push([tm,v])}
+ const now=new Date().getHours()*60+new Date().getMinutes(),{cur}=msDay===td?cronNow(t,now,td):{};
+ out(`<div class="mchips" role="tablist" aria-label="Grupos">${L.map((x,i)=>`<button role="tab" aria-selected="${i===schedSel}" class="${i===schedSel?'on':''}" onclick="schedSel=${i};schedPg()">${esc(gname(x).split(' · ')[0].replace('Grupo ',''))}</button>`).join('')}</div>
+ <div class="mdays">${[1,2,3,4,5].map(d=>`<button class="${d===msDay?'on':''}" onclick="msDay=${d};schedPg()">${DIAS[d].slice(0,3)}${d===td?'<i></i>':''}</button>`).join('')}</div>
+ <div class="mcard"><div class="mch"><div><b>${esc(gname(t).split(' · ')[0])}</b><div class="muted sm">${esc(gname(t).split(' · ').slice(1).join(' · '))}</div></div>${isAdmin()?`<button class="btn s sm" onclick="editSheet(${tpls.indexOf(t)})">Editar</button>`:''}</div>
+ ${rows.map(([tm,v])=>{const on=cur&&v&&cur.v===v&&String(tm).startsWith(hm(cur.s));return`<div class="mslot ${on?'now':''}"><span class="mtm">${esc(tm)}</span><span class="mchip" style="${tcs(v)}">${esc(v||'—')}</span>${on?'<span class="pill">ahora</span>':''}</div>`}).join('')}</div>
+ ${isAdmin()?`<button class="btn s" style="width:100%;justify-content:center;margin-top:12px" onclick="schedNew()">${ic('plus')} Nuevo cronograma</button>`:''}`);store.set('brisa-sched',schedSel)}}
+/* --- Materiales para celular --- */
+{const _i=invList;invList=function(){_i();if(!isMob()||!$('#io'))return;const q=inv.q.toLowerCase(),r=items.filter(i=>(i.name+i.code).toLowerCase().includes(q)&&(!inv.cat||i.cat===inv.cat)&&(!inv.loc||i.loc===inv.loc)).sort((a,b)=>a.name.localeCompare(b.name,'es'));
+ $('#io').innerHTML=r.length?`<div class="mlistc">${r.map(i=>{const k=items.indexOf(i),pc=i.total?i.avail/i.total*100:0;return`<div class="mitem"><div class="mih"><b>${esc(i.name)}</b><span class="mav ${pc<=30?'bad':pc<=60?'warn':''}">${i.avail}<small>/${i.total}</small></span></div><div class="muted sm">${esc(i.loc)} · ${esc(i.cat)}${i.dmg?` · <span style="color:var(--bad)">${i.dmg} dañado${i.dmg>1?'s':''}</span>`:''}</div>${sbar(i)}<div class="mia"><button class="btn sm" onclick="movModal(${k})">${ic('swap')} Movimiento</button>${isMat()?`<button class="btn s sm" onclick="editItem(${k})">Editar</button><button class="btn s sm" aria-label="Eliminar ${esc(i.name)}" onclick="delItem(${k})">${ic('x')}</button>`:''}</div></div>`}).join('')}</div>`:`<div class="card">${emptyBox('search','No se encontraron materiales.')}</div>`}}
+/* --- Alertas para celular --- */
+{const _hp=helpPg;helpPg=function(){_hp();if(!isMob())return;const all0=isSup()?helps:helps.filter(h=>h.who===user.name),list=all0.filter(h=>hf==='all'||(hf==='open'?h.st!=='Resuelta':h.st===hf)),c=[...document.querySelectorAll('#page > .card')].pop();if(!c)return;
+ c.outerHTML=list.length?`<div class="mlistc">${list.map(h=>`<div class="mreq ${h.pri==='Urgente'&&h.st==='Pendiente'?'urg':''}"><div class="mih"><b>${esc(h.type)}</b><span class="pill ${h.pri==='Urgente'?'r':'b'}">${h.pri}</span></div><div class="muted sm">${esc(h.who)} · hace ${ago2(h.at)}</div><p>${esc(h.det)}</p>
+ <div class="mrf"><span class="pill ${h.st==='Pendiente'?'w':h.st==='Resuelta'?'':'b'}">${h.st}</span>${h.by?`<span class="muted sm">${esc(h.by)}</span>`:''}<span style="flex:1"></span>${isSup()&&h.st!=='Resuelta'?`<button class="btn sm" onclick="helpStep('${h.id}')">${h.st==='Pendiente'?'Tomar':'Resolver'}</button>`:''}${isTop()?`<button class="btn s sm" aria-label="Eliminar solicitud" onclick="delHelp('${h.id}')">${ic('x')}</button>`:''}</div>${h.rs?`<div class="mres">✓ ${esc(h.note||'')} <span class="muted sm">· ${fd(h.rs)}</span></div>`:''}</div>`).join('')}</div>`:`<div class="card">${emptyBox('help',all0.length?'No hay solicitudes con este filtro.':'Todavía no hay solicitudes.')}</div>`}}
+/* --- Asistencia para celular --- */
+{const _a=attList;attList=function(){_a();if(!isMob())return;const el=$('#attOut');if(!el)return;const c=el.querySelector('.card');if(!c||!c.querySelector('table'))return;const L3=studs.filter(s=>s.grp===att.grp).sort((a,b)=>a.name.localeCompare(b.name,'es')),m=att.map,mng=isAdmin();
+ c.outerHTML=`<div class="mlistc">${L3.map(s=>`<div class="mstu ${m[s.id]?'done':''}"><b>${esc(s.name)}</b><div class="mseg" role="group" aria-label="Asistencia de ${esc(s.name)}">${AST.map(([k,l])=>`<button class="a-${l}" aria-pressed="${m[s.id]===k}" aria-label="${k}" onclick="markOne('${s.id}','${k}')">${l}</button>`).join('')}${mng?`<button class="med" aria-label="Editar alumno" onclick="studEdit('${s.id}')">${ic('gear')}</button>`:''}</div></div>`).join('')}</div>`}}
 </script>
 </body>
 </html>
