@@ -320,6 +320,49 @@ tbody tr{transition:background .12s}
  .mgi:active{background:var(--panel2)}.mgic{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:var(--c);color:var(--ct,#fff)}.mgic .i{width:22px;height:22px}.mgi .badge{position:absolute;top:4px;right:10px;margin:0}
  .mlist{display:grid;gap:4px}.mli{display:flex;align-items:center;gap:12px;padding:13px 12px;border:0;border-radius:12px;background:var(--panel2);color:var(--text);font-weight:700;text-align:left}.mli.dng{color:var(--bad)}
 }
+/* ===== Celular: tamaños más compactos y sin deslizar de costado ===== */
+@media(max-width:760px){
+ body{font-size:14px}
+ main{padding:0 12px 104px!important}
+ .top{padding:6px 12px!important}.mtitle{font-size:16px}.top .av{width:32px!important;height:32px!important;font-size:13px}.top .ib{width:34px;height:34px}.brandbtn .logo{width:30px!important;height:30px!important;font-size:13px}
+ #page .head{margin-bottom:10px}#page .head p{font-size:12px}#page .head>.btn,#page .head>.pill{padding:9px 10px;font-size:13px}
+ .btn{padding:8px 12px;font-size:13px}.btn.sm{padding:5px 9px;font-size:12px}
+ input,select,textarea{padding:8px 10px;font-size:14px}
+ .card{padding:12px}
+ /* números: en grilla, sin deslizar */
+ #page .g.stats{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:6px;overflow:visible;margin:0 0 10px;padding:0}
+ #page .g.stats>.card{min-width:0;padding:8px 9px!important;border-radius:12px!important}
+ #page .g.stats .sv{font-size:18px}#page .g.stats .card .row span b{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+ /* filtros y grupos: se acomodan en varias líneas en vez de deslizar */
+ #page .bar:has(>.btn.sm),.mchips{flex-wrap:wrap!important;overflow:visible!important;margin:0 0 10px!important;padding:0!important}
+ #page .bar>.btn.sm{padding:5px 9px}.cnt{font-size:10px;min-width:15px;padding:0 4px}
+ .mchips button,.mdays button{padding:6px 10px;font-size:12px}.mdays{margin:0 0 10px;padding:0}
+ /* Inicio */
+ .mhi{margin:4px 0 10px}.mhi h2{font-size:20px}.mhi .muted{font-size:12.5px}.mhi .pill{font-size:10px}
+ .mstat{padding:10px 12px;gap:10px;border-radius:14px}.mstat b{font-size:14px}.mstat small{font-size:12px}.msi{width:34px;height:34px;border-radius:11px}.msi .i{width:19px;height:19px}
+ .msec{margin:14px 2px 6px;font-size:10.5px}.msec button{font-size:12px}
+ .mq{gap:7px}.mq button{padding:9px 10px;gap:8px;font-size:12.5px;border-radius:12px}.mqi{width:30px;height:30px;border-radius:9px}.mqi .i{width:16px;height:16px}
+ .mlistc{gap:6px}.mrow{padding:8px 10px;gap:10px;border-radius:12px}.mg{width:50px;font-size:11.5px}.mrt b{font-size:13px}.mrt small{font-size:11.5px}
+ .mchip{font-size:11.5px;padding:2px 7px}
+ /* Cronograma */
+ .mch{padding:10px 12px}.mslot{padding:8px 12px;gap:10px}.mtm{width:78px;font-size:11.5px}
+ /* Materiales, Alertas, Asistencia */
+ .mitem,.mreq{padding:10px 12px;border-radius:13px}.mih b{font-size:14px}.mav{font-size:16px}.mitem .sb{margin:7px 0}.mia .btn:first-child{padding:7px}
+ .mreq p{font-size:13.5px;margin:5px 0}.mrf .btn{padding:6px 12px}.mres{font-size:12.5px;padding:8px}
+ .mstu{padding:7px 10px;border-radius:12px}.mstu b{font-size:13.5px}.mseg button{width:32px;height:32px;border-radius:9px;font-size:13px}
+ /* barra inferior */
+ .bnav{padding:4px!important;border-radius:18px!important;left:8px!important;right:8px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important}
+ .bnav button{height:46px!important;font-size:10px!important;gap:2px!important}.bnav button .i{width:18px!important;height:18px!important}
+ .bnav .bhelp{margin-top:-20px!important;height:auto!important}.bnav .bhelp .i{width:44px!important;height:44px!important;padding:11px!important}
+ /* menú Más y ventanas */
+ .mgrid{gap:4px}.mgi{font-size:10.5px;padding:8px 0}.mgic{width:38px;height:38px;border-radius:12px}.mgic .i{width:18px;height:18px}
+ .mli{padding:10px 12px;font-size:13.5px}.mst{margin:12px 2px 6px}
+ .mb>.modal{padding:14px 14px calc(16px + env(safe-area-inset-bottom))!important}.mh h3{font-size:16px}.field{margin:9px 0}.mb>.modal .ma .btn{padding:10px}
+ /* tablas como tarjetas */
+ .tw>table:not(.xl):has(thead) tr{padding:8px 10px;margin-bottom:8px}.tw>table:not(.xl):has(thead) td{font-size:12.5px;padding:3px 0}
+ /* nada más ancho que la pantalla */
+ #page,#page>*{max-width:100%}#page .tw{max-width:100%}
+}
 </style>
 </head>
 <body>
