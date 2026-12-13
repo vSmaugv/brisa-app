@@ -384,6 +384,7 @@ tbody tr{transition:background .12s}
 .pwrow{display:flex;gap:6px;align-items:center}.pwrow input{flex:1}
 .novl{display:grid;gap:14px}.novc .wni{background:var(--panel2)}
 .lnews{text-align:left;margin:0 0 14px;display:grid;gap:8px}.lnt{font-weight:900;letter-spacing:.06em;font-size:13px;opacity:.9}.lni{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:12px 14px}.lni.imp{background:rgba(255,255,255,.2);border-color:#fde68a}.lni b{font-size:clamp(15px,2.6vw,18px)}.lni p{margin:4px 0;font-size:clamp(14px,2.4vw,16px);line-height:1.45}.lni small{opacity:.75}
+.lock.lp.lq{background:repeating-linear-gradient(-45deg,#7c2d12 0 46px,#b91c1c 46px 92px)!important;animation:fade .2s both,lpulse .7s infinite}.lock.lq .lbadge{background:#facc15;color:#7c2d12;font-size:clamp(14px,3.4vw,20px);animation:qshake .45s infinite}.lock.lq h1{text-shadow:0 3px 14px rgba(0,0,0,.45)}.lock.lq .lsteps{background:rgba(0,0,0,.5)}@keyframes qshake{0%,100%{transform:translate(0)}20%{transform:translate(-5px,2px) rotate(-1deg)}40%{transform:translate(5px,-2px) rotate(1deg)}60%{transform:translate(-4px,1px)}80%{transform:translate(4px,-1px)}}
 </style>
 </head>
 <body>
@@ -1326,6 +1327,8 @@ function pwFields(id,mc,def){return`<div class="field"><label for="${id}">Contra
 <script>
 /* ===== Novedades: historial de actualizaciones (la más nueva primero) ===== */
 const CHANGELOG=[
+ {v:'2026-12-13e',f:'13 de diciembre',t:'Alarma especial de sismo',it:[
+  ['🌎','Alarma de sismo','El protocolo de temblor o sismo tiene su propia alarma, mucho más fuerte y distinta de las demás, con vibración continua y una pantalla especial que se reconoce al instante.']]},
  {v:'2026-12-13d',f:'13 de diciembre',t:'Anuncios en la pantalla de guardia',it:[
   ['📌','Anuncios durante la guardia','Al publicar un anuncio se puede marcar “Mostrar también en la pantalla de guardia”, y en Avisos se puede mostrar u ocultar uno ya publicado. Mientras dure la guardia, el personal lo ve en la pantalla de pausa.']]},
  {v:'2026-12-13c',f:'13 de diciembre',t:'Pruebas del protocolo en guardia',it:[
@@ -1396,6 +1399,38 @@ async function newsGuard(i){const n=news[i];if(!n)return;const g=!n.g;
 /* Pantalla de guardia: muestra los anuncios marcados */
 {const _lh=lockHtml;lockHtml=function(kind,d,prev){let h=_lh(kind,d,prev);if(kind==='protocolo')return h;const L=news.filter(n=>n.g).slice(0,4);if(!L.length)return h;
  return h.replace('<p class="lmeta">',`<div class="lnews"><div class="lnt">📢 Anuncios</div>${L.map(n=>`<div class="lni ${n.p==='Importante'?'imp':''}"><b>${esc(n.t)}</b><p>${esc(n.b)}</p><small>${esc(n.who||'')} · ${fd(n.d)}</small></div>`).join('')}</div><p class="lmeta">`)}}
+</script>
+<script>
+/* ===== Protocolo de sismo: alarma propia más fuerte, vibración continua y pantalla especial ===== */
+const QPROTO=PROTO.find(p=>p.k==='sismo')||{t:'Temblor o sismo',m:''},QTEST={test:true,ptype:'sismo',title:QPROTO.t,message:QPROTO.m};
+const isQuake=d=>!!d&&(d.ptype==='sismo'||/sismo|temblor|terremoto/i.test(d.title||''));
+function qOut(){const c=Snd.ctx;if(PAUD.qo&&PAUD.qo.context===c)return PAUD.qo;const q=c.createDynamicsCompressor(),g=c.createGain();q.threshold.value=-24;q.knee.value=0;q.ratio.value=20;q.attack.value=.001;q.release.value=.1;g.gain.value=2;q.connect(g).connect(c.destination);return PAUD.qo=q}
+function qTone(type,f0,f1,t,d,g){const c=Snd.ctx,o=c.createOscillator(),x=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.linearRampToValueAtTime(f1,t+d);
+ x.gain.setValueAtTime(0,t);x.gain.linearRampToValueAtTime(g,t+.01);x.gain.setValueAtTime(g,t+d-.02);x.gain.linearRampToValueAtTime(0,t+d);o.connect(x).connect(qOut());o.start(t);o.stop(t+d+.02);PAUD.src.push(o);o.onended=()=>{PAUD.src=PAUD.src.filter(y=>y!==o)}}
+/* Una ráfaga (~6 s): 3 sirenas que suben + 6 pitidos agudos, dos veces */
+function quakeBurst(){const c=Snd.ctx,t0=c.currentTime+.05;let t=t0;PAUD.qn=(PAUD.qn||0)+1;
+ for(let r=0;r<2;r++){for(let i=0;i<3;i++){qTone('square',420,1250,t,.55,.5);qTone('sawtooth',210,625,t,.55,.35);t+=.62}
+  for(let i=0;i<6;i++){qTone('square',1900,1900,t,.11,.45);qTone('square',2400,2400,t,.11,.25);t+=.18}t+=.15}return t-c.currentTime}
+function quakeCycleStart(d){PAUD.cyc=true;clearTimeout(PAUD.cycT);clearInterval(PAUD.qbgT);PAUD.qbg=false;
+ PAUD.qbgT=setInterval(()=>{if(PAUD.cyc&&PAUD.qbg&&Snd.ctx&&Snd.ctx.state==='running'){const t=Snd.ctx.currentTime+.02;qTone('square',1900,1900,t,.09,.16);qTone('square',1500,1500,t+.13,.09,.16)}},1400);
+ const run=()=>{if(!PAUD.cyc)return;PAUD.qbg=false;const dur=quakeBurst();PAUD.cycT=setTimeout(()=>{if(!PAUD.cyc)return;PAUD.qbg=true;speakAll(d,()=>{PAUD.qbg=false;if(PAUD.cyc)PAUD.cycT=setTimeout(run,300)})},dur*1000+200)};run()}
+{const _pas=protoAudioStart;protoAudioStart=async function(){const test=PAUD.testing&&!protoT,quake=test?!!PAUD.quakeTest:!!(protoT&&isQuake(sites.protocolo));if(!quake)return _pas();
+ if(PAUD.playing)return;const c=Snd.ctx;if(!c||c.state!=='running')return;PAUD.playing=true;PAUD.failed=false;quakeCycleStart(test?QTEST:null)}}
+{const _pst=protoAudioStop;protoAudioStop=function(){clearInterval(PAUD.qbgT);PAUD.qbg=false;return _pst()}}
+{const _ps=protoStart;protoStart=function(){_ps();if(isQuake(sites.protocolo))vibOn()}}
+{const _pp=protoStop;protoStop=function(){_pp();if(!siren)vibOff()}}
+{const _pt=protoTestStop;protoTestStop=function(){PAUD.quakeTest=false;vibOff();return _pt()}}
+async function quakeTest(){Snd.init();await wait(150);if(!(Snd.ctx&&Snd.ctx.state==='running'))return toast('Tocá la pantalla y probá de nuevo para activar el audio.','er');
+ protoAudioStop();PAUD.testing=true;PAUD.quakeTest=true;await protoAudioStart();vibOn();toast('Probando la alarma de sismo. Tocá “Detener prueba” para cortarla.','ok')}
+/* Pantalla: cartel y colores propios del sismo */
+{const _lh=lockHtml;lockHtml=function(kind,d,prev){let h=_lh(kind,d,prev);if(kind==='protocolo'&&isQuake(d))h=h.replace('⚠ PROTOCOLO ACTIVADO','🌎 ALERTA DE SISMO · PROTOCOLO ACTIVADO');return h}}
+{const _as=applySite;applySite=function(){_as();const lk=document.getElementById('lock');if(!lk)return;const dev=!!user.dev&&user.role==='DEV',G=sites.guardia&&sites.guardia.active,P=sites.protocolo&&sites.protocolo.active&&(dev||!G)?sites.protocolo:null;
+ lk.classList.toggle('lq',lk.classList.contains('lp')&&(P?isQuake(P):lockPrev==='protocolo'&&isQuake(PROTO[0])))}}
+/* Laboratorio DEV: botón para probar la alarma de sismo */
+{const _dv=dvSite;dvSite=function(){const s=bt('Detener prueba','protoTestStop()');return _dv().replace(s,bt('🌎 Probar alarma de sismo','quakeTest()','d')+s)}}
+/* Al activar: aviso de que el sismo usa una alarma especial */
+function qNote(){const s=$('#pt'),t=$('#ptt');if(!s)return;let n=$('#pqn');if(!n){s.insertAdjacentHTML('afterend','<small id="pqn" class="hidden" style="color:var(--bad);font-weight:700">🌎 Este protocolo usa la alarma de sismo: más fuerte, con vibración continua y pantalla especial.</small>');n=$('#pqn')}n.classList.toggle('hidden',!isQuake({ptype:s.value,title:t&&t.value}))}
+{const _pf=protoFill;protoFill=function(k){_pf(k);qNote()}}{const _pm=protoModal;protoModal=async function(){await _pm();qNote();const t=$('#ptt');if(t)t.addEventListener('input',qNote)}}
 </script>
 </body>
 </html>
