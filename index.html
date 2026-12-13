@@ -382,6 +382,7 @@ tbody tr{transition:background .12s}
 .lfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--line)}
 @media(max-width:760px){.mtabs{margin:0 0 10px}.mtabs button{padding:8px 4px;font-size:12px;gap:4px;flex-direction:column}.mtabs .cnt{position:static}.lgrid{grid-template-columns:1fr;gap:8px}.loanc{padding:11px 12px}.ldet>div{font-size:13px}.mtype button{padding:9px 4px;font-size:12px}}
 .pwrow{display:flex;gap:6px;align-items:center}.pwrow input{flex:1}
+.novl{display:grid;gap:14px}.novc .wni{background:var(--panel2)}
 </style>
 </head>
 <body>
@@ -1107,7 +1108,7 @@ function moreSheet(){if(!$('#lock').classList.contains('hidden'))return;const se
  $('#cmd').innerHTML=`<div class="mb" onmousedown="if(event.target===this)cmdClose()"><div class="modal msheet" role="dialog" aria-modal="true" aria-label="Menú"><div class="grab"></div>
  <div class="mu"><div class="av">${esc((user.name||'?')[0].toUpperCase())}</div><div><b>${esc(user.name)}</b><div class="muted sm">${esc(ROLES[user.role]||'')}</div></div><button class="ib" onclick="cmdClose()" aria-label="Cerrar">${ic('x')}</button></div>
  ${secs.filter(x=>x[1].length).map(([t,l])=>`<div class="mst">${esc(t)}</div><div class="mgrid">${l.map(n=>`<button class="mgi" onclick="cmdClose();go('${n[0]}')" style="--c:${SC[n[0]]||'#6366f1'};--ct:${ctext(SC[n[0]]||'#6366f1')}"><span class="mgic">${ic(n[2])}</span><span>${esc(n[1])}</span>${n[0]==='help'&&p?`<span class="badge">${p}</span>`:''}</button>`).join('')}</div>`).join('')}
- <div class="mst">OPCIONES</div><div class="mlist">${can('activar_protocolo')?`<button class="mli dng" onclick="cmdClose();protoModal()">${ic('alert')}<span>Activar protocolo de emergencia</span></button>`:''}<button class="mli" onclick="cmdClose();cmdOpen()">${ic('search')}<span>Buscar sección o acción</span></button><button class="mli" onclick="toggleTheme();moreSheet()">${ic('sun')}<span>Tema ${document.documentElement.dataset.theme==='dark'?'claro':'oscuro'}</span></button><button class="mli" onclick="cmdClose();whatsNew(true)">${ic('mega')}<span>Novedades</span></button><button class="mli" onclick="cmdClose();logout()">${ic('out')}<span>Cerrar sesión</span></button></div></div></div>`;Snd.play('open')}
+ <div class="mst">OPCIONES</div><div class="mlist">${can('activar_protocolo')?`<button class="mli dng" onclick="cmdClose();protoModal()">${ic('alert')}<span>Activar protocolo de emergencia</span></button>`:''}<button class="mli" onclick="cmdClose();cmdOpen()">${ic('search')}<span>Buscar sección o acción</span></button><button class="mli" onclick="toggleTheme();moreSheet()">${ic('sun')}<span>Tema ${document.documentElement.dataset.theme==='dark'?'claro':'oscuro'}</span></button><button class="mli" onclick="cmdClose();go('novedades')">${ic('mega')}<span>Novedades</span></button><button class="mli" onclick="cmdClose();logout()">${ic('out')}<span>Cerrar sesión</span></button></div></div></div>`;Snd.play('open')}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#cmd').firstChild)cmdClose()});
 /* --- Barra inferior: con botón central de ayuda --- */
 {const _nb=navBar;navBar=function(){if(!isMob()){const b=document.getElementById('bnav');if(b)b.innerHTML='';return}let b=document.getElementById('bnav');const app=document.getElementById('app');if(!app)return;
@@ -1319,6 +1320,53 @@ function pwFields(id,mc,def){return`<div class="field"><label for="${id}">Contra
   if(!pw){const r=await call({action:'reset',id});b.disabled=false;if(!r)return;closeModal();Snd.play('ok');log('Generó una contraseña nueva para '+u.username);return creds(r.username||u.username,r.password,'Contraseña nueva')}
   const{error}=await sb.rpc('set_user_password',{p_user:id,p_password:pw,p_must_change:mc});b.disabled=false;if(error)return toast(/function|schema cache/i.test(error.message)?'Falta ejecutar supabase/contrasenas.sql en Supabase para elegir la contraseña.':'No se pudo cambiar: '+error.message,'er');
   closeModal();Snd.play('ok');log('Cambió la contraseña de '+u.username);creds(u.username,pw,'Contraseña nueva',!mc);loadUsers()},'Guardar')}}
+</script>
+<script>
+/* ===== Novedades: historial de actualizaciones (la más nueva primero) ===== */
+const CHANGELOG=[
+ {v:'2026-12-13b',f:'13 de diciembre',t:'Novedades y datos seguros',it:[
+  ['📰','Sección Novedades','Todas las actualizaciones de Brisa quedan anotadas acá, de la más nueva a la más vieja. La encontrás en el menú, en Cuenta → Novedades.'],
+  ['🛡️','Tus datos no se tocan','Las actualizaciones cambian cómo se ve y funciona Brisa, pero nunca borran solicitudes, materiales, asistencia, cronogramas, cuentas ni la auditoría.']]},
+ {v:'2026-12-13a',f:'13 de diciembre',t:'Materiales y contraseñas',it:[
+  ['📦','Materiales en un solo lugar','Inventario, En uso e Historial están juntos en Materiales. Al sacar algo se anota quién lo usa, quién lo pidió, el grupo y para qué; en “En uso” ves quién tiene cada cosa y lo devolvés con un toque.'],
+  ['↩️','Devoluciones parciales','Se puede devolver una parte e indicar cuántas volvieron dañadas o se perdieron; el stock se ajusta solo.'],
+  ['🔑','Elegir la contraseña','Al crear una cuenta o darle una contraseña nueva, coordinación puede escribir la que quiera. Si la deja vacía se genera una temporal y la persona elige la suya al entrar.']]},
+ {v:'2026-12-11c',f:'11 de diciembre',t:'Roles, permisos y guardias',it:[
+  ['🧩','Roles personalizados','Coordinación puede crear roles propios (por ejemplo “Enfermero” o “Ayudante de materiales”) con los permisos que elija.'],
+  ['🛂','Permisos por persona','Al crear una cuenta, o desde “Rol y permisos”, se pueden ajustar los permisos de cada persona.'],
+  ['🕗','Guardias en el cronograma','Cada día del cronograma muestra quiénes hacen la guardia.']]},
+ {v:'2026-12-11b',f:'11 de diciembre',t:'Versión para celulares',it:[
+  ['📱','Diseño propio para el teléfono','Menos cosas por pantalla, cronograma día por día, tarjetas grandes y el botón rojo de Ayuda en el centro de la barra de abajo.'],
+  ['🤏','Más compacto','Todo un poco más chico y sin tener que deslizar de costado.']]},
+ {v:'2026-12-11a',f:'11 de diciembre',t:'Más cómodo para el día a día',it:[
+  ['⏱','Ahora mismo','En el Inicio ves qué hace cada grupo, cuánto falta y qué viene después.'],
+  ['⚡','Accesos rápidos','Botones para lo que más usás: pedir ayuda, tomar asistencia, sacar material y más.'],
+  ['🔎','Filtros en Alertas','Abiertas, Pendientes, En atención o Resueltas, y cuánto tiempo pasó desde cada pedido.'],
+  ['🔔','Avisos con la app cerrada','Las urgencias y el protocolo llegan como notificación aunque Brisa esté cerrada (activalo en Ajustes).'],
+  ['🔁','Reconexión al volver','Al volver a la app se reconecta al instante y te muestra lo que pasó mientras estaba cerrada.'],
+  ['🔴','Número en el ícono','La app instalada muestra cuántas solicitudes y avisos tenés pendientes.'],
+  ['🧠','Brisa recuerda tu grupo','Asistencia y Cronograma abren en el último grupo que elegiste.']]},
+ {v:'2026-12-10b',f:'10 de diciembre',t:'Alertas más confiables',it:[
+  ['📣','Alertas en todos los dispositivos','Los pedidos de ayuda suenan en todos los equipos de atención, también si usan la misma cuenta.'],
+  ['🗣️','Narrador del protocolo','En el celular el narrador se activa al tocar la pantalla y la sirena ya no se repite sin parar.'],
+  ['🔐','Ingreso más estable','Cerrar sesión ya no traba el próximo ingreso y, si algo falla, Brisa te dice el motivo.'],
+  ['🧪','Revisión completa','Se probó todo con cada rol y con varias cuentas a la vez, y se corrigieron los errores encontrados.']]},
+ {v:'2026-12-10a',f:'10 de diciembre',t:'Brisa como app',it:[
+  ['📲','Instalable','Brisa se puede instalar en el celular o la compu y abre aunque se corte internet un rato.'],
+  ['🎨','Diseño renovado','Colores, tarjetas y tablas más prolijas, en tema claro y oscuro.'],
+  ['📅','Cronogramas nuevos','Se cargaron los cronogramas de todos los grupos.'],
+  ['🗑️','Eliminar cuentas','Coordinación puede eliminar cuentas del personal (la de Genadev está protegida).']]}];
+PN.novedades='Novedades';SC.novedades='#f43f5e';
+{const i=NAV.findIndex(n=>n[0]==='settings');NAV.splice(i<0?NAV.length:i,0,['novedades','Novedades','mega'])}
+const novItems=it=>it.map(([e,t,d])=>`<div class="wni"><span class="wne">${e}</span><div><b>${esc(t)}</b><p class="muted sm">${esc(d)}</p></div></div>`).join('');
+function novPg(){out(head('Novedades','Todo lo que fue cambiando en Brisa, de lo más nuevo a lo más viejo.')+`<div class="novl">${CHANGELOG.map((c,i)=>`<div class="card novc"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px"><h3 style="margin:0">${esc(c.t)}</h3><span class="pill ${i?'':'b'}">${i?esc(c.f):'Lo más nuevo · '+esc(c.f)}</span></div><div class="wn" style="margin-top:10px">${novItems(c.it)}</div></div>`).join('')}</div>`)}
+{const _g=go;go=function(p){if(p!=='novedades')return _g(p);page='novedades';document.querySelectorAll('.nb').forEach(b=>b.dataset.p===p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0);novPg();refresh();$('#page').focus({preventScroll:true});$('#sr').textContent='Novedades'}}
+/* Ventana al entrar: muestra lo que todavía no viste */
+whatsNew=function(force,tries=0){const seen=store.get('brisa-news',null),k=CHANGELOG.findIndex(c=>c.v===seen);if(!force&&k===0)return;
+ if($('#modalRoot').firstChild||!$('#lock').classList.contains('hidden')||$('#app').classList.contains('hidden')){if(tries<10)setTimeout(()=>whatsNew(force,tries+1),3000);return}
+ const L=force||k<0?CHANGELOG.slice(0,1):CHANGELOG.slice(0,k);store.set('brisa-news',CHANGELOG[0].v);
+ modal('✨ ¿Qué hay de nuevo en Brisa?',`<p class="muted sm" style="margin-bottom:8px">${esc(L.map(c=>c.f).filter((x,i,a)=>a.indexOf(x)===i).join(' y '))}</p><div class="wn">${L.map(c=>novItems(c.it)).join('')}</div><button class="btn s sm" style="margin-top:12px" onclick="closeModal();go('novedades')">Ver todas las novedades</button>`,()=>closeModal(),'¡Genial!');
+ const c=$('#modalRoot .ma .btn.s');if(c)c.remove();Snd.play('accepted')};
 </script>
 </body>
 </html>
