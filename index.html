@@ -383,6 +383,7 @@ tbody tr{transition:background .12s}
 @media(max-width:760px){.mtabs{margin:0 0 10px}.mtabs button{padding:8px 4px;font-size:12px;gap:4px;flex-direction:column}.mtabs .cnt{position:static}.lgrid{grid-template-columns:1fr;gap:8px}.loanc{padding:11px 12px}.ldet>div{font-size:13px}.mtype button{padding:9px 4px;font-size:12px}}
 .pwrow{display:flex;gap:6px;align-items:center}.pwrow input{flex:1}
 .novl{display:grid;gap:14px}.novc .wni{background:var(--panel2)}
+.lnews{text-align:left;margin:0 0 14px;display:grid;gap:8px}.lnt{font-weight:900;letter-spacing:.06em;font-size:13px;opacity:.9}.lni{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:12px 14px}.lni.imp{background:rgba(255,255,255,.2);border-color:#fde68a}.lni b{font-size:clamp(15px,2.6vw,18px)}.lni p{margin:4px 0;font-size:clamp(14px,2.4vw,16px);line-height:1.45}.lni small{opacity:.75}
 </style>
 </head>
 <body>
@@ -1325,6 +1326,8 @@ function pwFields(id,mc,def){return`<div class="field"><label for="${id}">Contra
 <script>
 /* ===== Novedades: historial de actualizaciones (la más nueva primero) ===== */
 const CHANGELOG=[
+ {v:'2026-12-13d',f:'13 de diciembre',t:'Anuncios en la pantalla de guardia',it:[
+  ['📌','Anuncios durante la guardia','Al publicar un anuncio se puede marcar “Mostrar también en la pantalla de guardia”, y en Avisos se puede mostrar u ocultar uno ya publicado. Mientras dure la guardia, el personal lo ve en la pantalla de pausa.']]},
  {v:'2026-12-13c',f:'13 de diciembre',t:'Pruebas del protocolo en guardia',it:[
   ['🧪','Protocolo de prueba durante la guardia','Con el modo guardia activo, el protocolo solo lo ven y escuchan los desarrolladores. El resto del personal sigue viendo la pantalla de guardia y no recibe alarmas ni notificaciones.'],
   ['🔒','Sin sorpresas al terminar la prueba','Si se desactiva la guardia con un protocolo de prueba encendido, se apagan los dos juntos.'],
@@ -1372,6 +1375,27 @@ whatsNew=function(force,tries=0){const seen=store.get('brisa-news',null),k=CHANG
  const L=force||k<0?CHANGELOG.slice(0,1):CHANGELOG.slice(0,k);store.set('brisa-news',CHANGELOG[0].v);
  modal('✨ ¿Qué hay de nuevo en Brisa?',`<p class="muted sm" style="margin-bottom:8px">${esc(L.map(c=>c.f).filter((x,i,a)=>a.indexOf(x)===i).join(' y '))}</p><div class="wn">${L.map(c=>novItems(c.it)).join('')}</div><button class="btn s sm" style="margin-top:12px" onclick="closeModal();go('novedades')">Ver todas las novedades</button>`,()=>closeModal(),'¡Genial!');
  const c=$('#modalRoot .ma .btn.s');if(c)c.remove();Snd.play('accepted')};
+</script>
+<script>
+/* ===== Anuncios visibles en la pantalla de guardia ===== */
+let newsGOk=true;const relock=()=>{const l=document.getElementById('lock');if(l)l.dataset.sig='';applySite()};
+LD.news=async()=>{const{data}=await sb.from('news').select('*').order('created_at',{ascending:false}).limit(50);newsGOk=!(data&&data[0])||'show_guardia' in data[0];news=(data||[]).map(r=>({id:r.id,t:r.title,b:r.body,p:r.pri,who:r.who,d:new Date(r.created_at),g:!!r.show_guardia}));relock()};
+newsModal=function(){modal('Publicar anuncio',`<div class="field"><label for="at">Título</label><input id="at" maxlength="80"></div><div class="field"><label for="ab">Mensaje</label><textarea id="ab" rows="3" maxlength="400"></textarea></div><div class="field"><label for="ap">Prioridad</label><select id="ap"><option>Normal</option><option>Importante</option></select></div>
+ <label class="pbi" style="margin-top:4px"><input type="checkbox" id="ag2"><span>Mostrar también en la pantalla de guardia<small>Mientras esté activo el modo guardia, el personal lo ve en la pantalla de pausa.</small></span></label>`,async()=>{const t=$('#at').value.trim(),b=$('#ab').value.trim(),g=$('#ag2').checked;if(!t)return bad('at','Ingresá un título.');if(!b)return bad('ab','Escribí el mensaje.');const p=$('#ap').value;
+ if(sb){const row={title:t,body:b,pri:p,who:user.name};let{error}=await sb.from('news').insert(g?{...row,show_guardia:true}:row);
+  if(error&&g&&/show_guardia|column/i.test(error.message)){({error}=await sb.from('news').insert(row));if(!error)toast('Se publicó, pero para mostrarlo en la guardia falta ejecutar supabase/anuncios-guardia.sql.','er')}
+  if(error)return toast('No se pudo publicar.','er');await loadT('news')}else{news.unshift({id:'n'+Date.now(),t,b,p,who:user.name,d:new Date(),g});relock()}
+ log('Publicó anuncio '+t+(g?' (también en guardia)':''));closeModal();Snd.play('notify');toast('Anuncio publicado'+(g?' (también en la pantalla de guardia)':'')+(sb?'':' (demo)')+'.','ok');if(page==='news')go('news')},'Publicar')};
+async function newsGuard(i){const n=news[i];if(!n)return;const g=!n.g;
+ if(sb){const{data,error}=await sb.from('news').update({show_guardia:g}).eq('id',n.id).select();if(error||!data||!data.length)return toast(error&&/show_guardia|column/i.test(error.message)?'Falta ejecutar supabase/anuncios-guardia.sql en Supabase.':'No se pudo cambiar (sin permiso).','er');await loadT('news')}else{n.g=g;relock()}
+ log((g?'Mostró':'Quitó')+' en la guardia el anuncio '+n.t);Snd.play('ok');toast(g?'Ahora se ve en la pantalla de guardia.':'Ya no se ve en la pantalla de guardia.','ok');if(page==='news')go('news')}
+/* En Avisos: etiqueta y botón para mostrar u ocultar en la guardia */
+{const _r=refresh;refresh=function(){_r();if(page!=='news')return;document.querySelectorAll('#page > .g > .card').forEach((c,i)=>{const n=news[i];if(!n||c.dataset.ng)return;c.dataset.ng=1;
+ if(n.g)c.querySelector('.row').insertAdjacentHTML('afterend','<span class="pill w" style="margin-top:6px;display:inline-block">📌 En la pantalla de guardia</span>');
+ if(can('publicar_avisos'))c.insertAdjacentHTML('beforeend',` <button class="btn s sm" onclick="newsGuard(${i})">${n.g?'Quitar de la guardia':'Mostrar en la guardia'}</button>`)})}}
+/* Pantalla de guardia: muestra los anuncios marcados */
+{const _lh=lockHtml;lockHtml=function(kind,d,prev){let h=_lh(kind,d,prev);if(kind==='protocolo')return h;const L=news.filter(n=>n.g).slice(0,4);if(!L.length)return h;
+ return h.replace('<p class="lmeta">',`<div class="lnews"><div class="lnt">📢 Anuncios</div>${L.map(n=>`<div class="lni ${n.p==='Importante'?'imp':''}"><b>${esc(n.t)}</b><p>${esc(n.b)}</p><small>${esc(n.who||'')} · ${fd(n.d)}</small></div>`).join('')}</div><p class="lmeta">`)}}
 </script>
 </body>
 </html>
