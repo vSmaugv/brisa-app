@@ -385,6 +385,7 @@ tbody tr{transition:background .12s}
 .novl{display:grid;gap:14px}.novc .wni{background:var(--panel2)}
 .lnews{text-align:left;margin:0 0 14px;display:grid;gap:8px}.lnt{font-weight:900;letter-spacing:.06em;font-size:13px;opacity:.9}.lni{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:12px 14px}.lni.imp{background:rgba(255,255,255,.2);border-color:#fde68a}.lni b{font-size:clamp(15px,2.6vw,18px)}.lni p{margin:4px 0;font-size:clamp(14px,2.4vw,16px);line-height:1.45}.lni small{opacity:.75}
 .lock.lp.lq{background:repeating-linear-gradient(-45deg,#7c2d12 0 46px,#b91c1c 46px 92px)!important;animation:fade .2s both,lpulse .7s infinite}.lock.lq .lbadge{background:#facc15;color:#7c2d12;font-size:clamp(14px,3.4vw,20px);animation:qshake .45s infinite}.lock.lq h1{text-shadow:0 3px 14px rgba(0,0,0,.45)}.lock.lq .lsteps{background:rgba(0,0,0,.5)}@keyframes qshake{0%,100%{transform:translate(0)}20%{transform:translate(-5px,2px) rotate(-1deg)}40%{transform:translate(5px,-2px) rotate(1deg)}60%{transform:translate(-4px,1px)}80%{transform:translate(4px,-1px)}}
+.pml{display:grid;gap:6px}.pmi{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2)}
 </style>
 </head>
 <body>
@@ -1328,6 +1329,8 @@ function pwFields(id,mc,def){return`<div class="field"><label for="${id}">Contra
 <script>
 /* ===== Novedades: historial de actualizaciones (la más nueva primero) ===== */
 const CHANGELOG=[
+ {v:'2026-12-13h',f:'13 de diciembre',t:'Eliminar protocolos',it:[
+  ['🗂️','Administrar protocolos','Desde la ventana de activar protocolo (botón “Administrar protocolos”) se pueden eliminar los que no se usen. Los que vienen con Brisa se ocultan y se pueden recuperar.']]},
  {v:'2026-12-13g',f:'13 de diciembre',t:'Alarma fuerte para cualquier protocolo',it:[
   ['🚨','Elegí la alarma fuerte','Al activar un protocolo creado por coordinación, podés marcar “Usar la alarma fuerte” para que suene como el de sismo y evacuación.'],
   ['🔎','Evacuación reconocida siempre','Los protocolos de evacuación total usan la alarma fuerte aunque estén escritos sin tilde o con otro formato.']]},
@@ -1442,6 +1445,27 @@ function qNote(){const s=$('#pt'),t=$('#ptt'),m=$('#pm');if(!s)return;let n=$('#
  const auto=isQuake({ptype:s.value,title:t&&t.value,message:m&&m.value});n.classList.toggle('hidden',!auto);$('#pqfl').classList.toggle('hidden',auto)}
 {const _ss=setSite;setSite=async function(kind,on,d={}){if(kind==='protocolo'&&on&&$('#pqf')&&$('#pqf').checked&&!$('#pqfl').classList.contains('hidden')&&d.title&&!d.title.includes(QMARK))d={...d,title:d.title+QMARK};return _ss(kind,on,d)}}
 {const _pf=protoFill;protoFill=function(k){_pf(k);const f=$('#pqf');if(f)f.checked=false;qNote()}}{const _pm=protoModal;protoModal=async function(){await _pm();qNote();['#ptt','#pm'].forEach(s=>{const e=$(s);if(e)e.addEventListener('input',qNote)})}}
+</script>
+<script>
+/* ===== Eliminar protocolos ===== */
+const PHIDE='[OCULTO] ';
+{const _pl=protoList;protoList=function(all){const L=_pl();return all?L:L.filter(p=>!String(p.t||'').startsWith(PHIDE))}}
+const protoHidden=()=>protoList(true).filter(p=>String(p.t||'').startsWith(PHIDE)).map(p=>({...p,t:p.t.slice(PHIDE.length)}));
+async function ppRpcSave(k,t,m){if(sb){const{error}=await sb.rpc('save_protocol_preset',{p_key:k,p_title:t,p_message:m});if(error){toast('No se pudo (sin permiso).','er');return false}await loadT('protocol_presets')}else{const i=ppresets.findIndex(x=>x.key===k),row={key:k,title:t,message:m};i<0?ppresets.push(row):ppresets[i]=row}return true}
+function protoDel(k){const p=protoList().find(x=>x.k===k);if(!p||k==='otro')return;
+ confirmBox('Eliminar protocolo','¿Eliminar “'+esc(p.t)+'”? '+(p.builtin?'Es uno de los protocolos que vienen con Brisa: se oculta de la lista y lo podés recuperar desde “Protocolos eliminados”.':'Se borra definitivamente.'),async()=>{
+  let ok;if(p.builtin)ok=await ppRpcSave(k,PHIDE+p.t,p.m||'Sin indicaciones.');
+  else if(sb){const{error}=await sb.rpc('delete_protocol_preset',{p_key:k});ok=!error;if(error)toast('No se pudo eliminar (sin permiso).','er');else await loadT('protocol_presets')}else{ppresets=ppresets.filter(x=>x.key!==k);ok=true}
+  if(!ok)return;log('Eliminó el protocolo '+p.t);Snd.play('ok');toast('Protocolo eliminado.','ok');protoManage()})}
+async function protoRestore(k){const p=protoHidden().find(x=>x.k===k);if(!p)return;if(!await ppRpcSave(k,p.t,p.m))return;log('Recuperó el protocolo '+p.t);Snd.play('ok');toast('Protocolo recuperado.','ok');protoManage()}
+async function protoManage(){if(!can('activar_protocolo'))return;if(sb)await loadT('protocol_presets');const L=protoList().filter(p=>p.k!=='otro'),Hd=protoHidden();
+ modal('Administrar protocolos',`<p class="muted sm" style="margin-bottom:10px">Eliminá los protocolos que no uses. Los que vienen con Brisa se pueden recuperar.</p>
+ <div class="pml">${L.map(p=>`<div class="pmi"><div><b>${esc(p.t)}</b><div class="muted sm">${p.builtin?'Viene con Brisa'+(p.saved?' · texto modificado':''):'Creado por coordinación'}${isQuake({ptype:p.k,title:p.t,message:p.m})?' · alarma fuerte':''}</div></div><button class="btn d sm" onclick="protoDel('${esc(p.k)}')">${ic('x')} Eliminar</button></div>`).join('')||'<p class="muted sm">No hay protocolos para eliminar.</p>'}
+ <div class="pmi"><div><b>Otra emergencia</b><div class="muted sm">Plantilla en blanco · no se puede eliminar</div></div></div></div>
+ ${Hd.length?`<p class="lbl" style="margin:14px 0 6px">Protocolos eliminados</p><div class="pml">${Hd.map(p=>`<div class="pmi"><div><b>${esc(p.t)}</b><div class="muted sm">Viene con Brisa</div></div><button class="btn s sm" onclick="protoRestore('${esc(p.k)}')">Recuperar</button></div>`).join('')}</div>`:''}
+ <button class="btn s sm" style="margin-top:12px" onclick="protoModal()">${ic('alert')} Ir a activar un protocolo</button>`,null)}
+{const _pm=protoModal;protoModal=async function(){await _pm();const r=document.querySelector('.modal #ppd');if(r&&!document.getElementById('ppm'))r.insertAdjacentHTML('afterend','<button id="ppm" class="btn s sm" onclick="protoManage()">Administrar protocolos</button>')}}
+{const _dv=dvSite;dvSite=function(){const s=bt('Detener prueba','protoTestStop()');return _dv().replace(s,s+bt('Administrar protocolos','protoManage()'))}}
 </script>
 </body>
 </html>
