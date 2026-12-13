@@ -895,6 +895,7 @@ let sites={protocolo:null,guardia:null},lockPrev=null,protoT=null,protoMute=fals
 const PROTO=[{k:'lluvia',t:'Lluvia fuerte o tormenta',m:'Ponete bajo techo, lejos de ventanas, árboles y postes.\nSi hay tormenta eléctrica, salí de la pileta y de los espacios abiertos de inmediato.\nMantené a tu grupo junto y contá a los alumnos.\nEsperá indicaciones de coordinación antes de salir.'},
  {k:'sismo',t:'Temblor o sismo',m:'Mantené la calma.\nAgachate, cubrite y sujetate bajo una mesa firme o junto a una pared interna, lejos de ventanas.\nCuando termine el movimiento, evacuá en orden con tu grupo hacia el punto de encuentro.\nPasá lista y esperá indicaciones.'},
  {k:'incendio',t:'Incendio o evacuación',m:'Evacuá con tu grupo por la salida más cercana, caminando y sin volver por objetos.\nAyudá a quien lo necesite y cerrá las puertas al salir.\nAndá al punto de encuentro, pasá lista y avisá a coordinación si falta alguien.'},
+ {k:'evacuacion',t:'Evacuación total',m:'Esta no es una prueba ni un simulacro. El presente mensaje es emitido por Coordinación y corresponde a una situación real que requiere la evacuación inmediata de todo el establecimiento.\nMantené la calma y evacuá inmediatamente junto a tu grupo utilizando la salida segura más cercana. Desplazate caminando, sin correr, empujar ni regresar a buscar objetos personales.\nAsegurate de que todos los alumnos permanezcan juntos y brindá asistencia a quienes lo necesiten. Cerrá las puertas al salir, siempre que sea seguro hacerlo.\nDirigite al punto de encuentro establecido y organizá a tu grupo. Una vez allí, realizá un recuento de los alumnos y comunicá inmediatamente a Coordinación cualquier ausencia o situación que requiera atención.\nPermanecé junto a tu grupo, evitá que los alumnos se retiren por su cuenta y aguardá nuevas indicaciones. No regreses al establecimiento hasta recibir autorización de las autoridades correspondientes.'},
  {k:'otro',t:'Otra emergencia',m:''}],
  GUARDIA0={title:'Horario de guardia · Revisión general',message:'El sistema está en pausa durante el horario de guardia mientras el equipo de desarrollo hace una revisión general.\nVolverá a estar disponible en breve; no hace falta que hagas nada.\nSi tenés una urgencia, avisá a coordinación en persona.'};
 Snd.proto=function(){const c=this.ctx;if(!c||c.state!=='running')return;const t0=c.currentTime+.02,out=c.createGain();out.gain.value=.5;out.connect(c.destination);
@@ -951,7 +952,7 @@ async function setSite(kind,on,d={}){if(sb){const a=kind==='protocolo'?await sb.
  log((on?'Activó ':'Desactivó ')+(kind==='protocolo'?'el protocolo':'la guardia'));return true}
 let ppresets=[];
 function protoList(){const db=Object.fromEntries(ppresets.map(r=>[r.key,r])),def=k=>PROTO.find(p=>p.k===k),mk=(k,sv)=>sv?{k,t:sv.title,m:sv.message,saved:true,builtin:!!def(k)}:{...def(k),builtin:true};
- return[...['lluvia','sismo','incendio'].map(k=>mk(k,db[k])),...ppresets.filter(r=>!def(r.key)).map(r=>mk(r.key,r)),mk('otro',db.otro)]}
+ return[...['lluvia','sismo','incendio','evacuacion'].map(k=>mk(k,db[k])),...ppresets.filter(r=>!def(r.key)).map(r=>mk(r.key,r)),mk('otro',db.otro)]}
 const ppOpts=sel=>protoList().map(p=>`<option value="${esc(p.k)}" ${p.k===sel?'selected':''}>${esc(p.t)}${p.saved?' ✓':''}</option>`).join('');
 function ppBtn(){const p=protoList().find(x=>x.k===$('#pt').value),b=$('#ppd');if(!b||!p)return;b.classList.toggle('hidden',p.builtin&&!p.saved);b.textContent=p.builtin?'Restaurar texto original':'Eliminar este protocolo'}
 function protoFill(k){const p=protoList().find(x=>x.k===k);if(!p)return;$('#ptt').value=p.t;$('#pm').value=p.m;ppBtn()}
@@ -1327,6 +1328,8 @@ function pwFields(id,mc,def){return`<div class="field"><label for="${id}">Contra
 <script>
 /* ===== Novedades: historial de actualizaciones (la más nueva primero) ===== */
 const CHANGELOG=[
+ {v:'2026-12-13f',f:'13 de diciembre',t:'Protocolo de evacuación total',it:[
+  ['🚨','Evacuación total','Nuevo protocolo de evacuación total de todo el establecimiento, con la misma alarma fuerte del sismo, vibración continua y su propio cartel. El narrador lee las indicaciones completas.']]},
  {v:'2026-12-13e',f:'13 de diciembre',t:'Alarma especial de sismo',it:[
   ['🌎','Alarma de sismo','El protocolo de temblor o sismo tiene su propia alarma, mucho más fuerte y distinta de las demás, con vibración continua y una pantalla especial que se reconoce al instante.']]},
  {v:'2026-12-13d',f:'13 de diciembre',t:'Anuncios en la pantalla de guardia',it:[
@@ -1403,7 +1406,7 @@ async function newsGuard(i){const n=news[i];if(!n)return;const g=!n.g;
 <script>
 /* ===== Protocolo de sismo: alarma propia más fuerte, vibración continua y pantalla especial ===== */
 const QPROTO=PROTO.find(p=>p.k==='sismo')||{t:'Temblor o sismo',m:''},QTEST={test:true,ptype:'sismo',title:QPROTO.t,message:QPROTO.m};
-const isQuake=d=>!!d&&(d.ptype==='sismo'||/sismo|temblor|terremoto/i.test(d.title||''));
+const isEvac=d=>!!d&&(d.ptype==='evacuacion'||/evacuaci[oó]n total/i.test(d.title||'')),isQuake=d=>!!d&&(isEvac(d)||d.ptype==='sismo'||/sismo|temblor|terremoto/i.test(d.title||''));
 function qOut(){const c=Snd.ctx;if(PAUD.qo&&PAUD.qo.context===c)return PAUD.qo;const q=c.createDynamicsCompressor(),g=c.createGain();q.threshold.value=-24;q.knee.value=0;q.ratio.value=20;q.attack.value=.001;q.release.value=.1;g.gain.value=2;q.connect(g).connect(c.destination);return PAUD.qo=q}
 function qTone(type,f0,f1,t,d,g){const c=Snd.ctx,o=c.createOscillator(),x=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.linearRampToValueAtTime(f1,t+d);
  x.gain.setValueAtTime(0,t);x.gain.linearRampToValueAtTime(g,t+.01);x.gain.setValueAtTime(g,t+d-.02);x.gain.linearRampToValueAtTime(0,t+d);o.connect(x).connect(qOut());o.start(t);o.stop(t+d+.02);PAUD.src.push(o);o.onended=()=>{PAUD.src=PAUD.src.filter(y=>y!==o)}}
@@ -1423,13 +1426,13 @@ function quakeCycleStart(d){PAUD.cyc=true;clearTimeout(PAUD.cycT);clearInterval(
 async function quakeTest(){Snd.init();await wait(150);if(!(Snd.ctx&&Snd.ctx.state==='running'))return toast('Tocá la pantalla y probá de nuevo para activar el audio.','er');
  protoAudioStop();PAUD.testing=true;PAUD.quakeTest=true;await protoAudioStart();vibOn();toast('Probando la alarma de sismo. Tocá “Detener prueba” para cortarla.','ok')}
 /* Pantalla: cartel y colores propios del sismo */
-{const _lh=lockHtml;lockHtml=function(kind,d,prev){let h=_lh(kind,d,prev);if(kind==='protocolo'&&isQuake(d))h=h.replace('⚠ PROTOCOLO ACTIVADO','🌎 ALERTA DE SISMO · PROTOCOLO ACTIVADO');return h}}
+{const _lh=lockHtml;lockHtml=function(kind,d,prev){let h=_lh(kind,d,prev);if(kind==='protocolo'&&isQuake(d))h=h.replace('⚠ PROTOCOLO ACTIVADO',isEvac(d)?'🚨 EVACUACIÓN TOTAL · PROTOCOLO ACTIVADO':'🌎 ALERTA DE SISMO · PROTOCOLO ACTIVADO');return h}}
 {const _as=applySite;applySite=function(){_as();const lk=document.getElementById('lock');if(!lk)return;const dev=!!user.dev&&user.role==='DEV',G=sites.guardia&&sites.guardia.active,P=sites.protocolo&&sites.protocolo.active&&(dev||!G)?sites.protocolo:null;
  lk.classList.toggle('lq',lk.classList.contains('lp')&&(P?isQuake(P):lockPrev==='protocolo'&&isQuake(PROTO[0])))}}
 /* Laboratorio DEV: botón para probar la alarma de sismo */
 {const _dv=dvSite;dvSite=function(){const s=bt('Detener prueba','protoTestStop()');return _dv().replace(s,bt('🌎 Probar alarma de sismo','quakeTest()','d')+s)}}
 /* Al activar: aviso de que el sismo usa una alarma especial */
-function qNote(){const s=$('#pt'),t=$('#ptt');if(!s)return;let n=$('#pqn');if(!n){s.insertAdjacentHTML('afterend','<small id="pqn" class="hidden" style="color:var(--bad);font-weight:700">🌎 Este protocolo usa la alarma de sismo: más fuerte, con vibración continua y pantalla especial.</small>');n=$('#pqn')}n.classList.toggle('hidden',!isQuake({ptype:s.value,title:t&&t.value}))}
+function qNote(){const s=$('#pt'),t=$('#ptt');if(!s)return;let n=$('#pqn');if(!n){s.insertAdjacentHTML('afterend','<small id="pqn" class="hidden" style="color:var(--bad);font-weight:700">🚨 Este protocolo usa la alarma fuerte (sismo y evacuación): más fuerte, con vibración continua y pantalla especial.</small>');n=$('#pqn')}n.classList.toggle('hidden',!isQuake({ptype:s.value,title:t&&t.value}))}
 {const _pf=protoFill;protoFill=function(k){_pf(k);qNote()}}{const _pm=protoModal;protoModal=async function(){await _pm();qNote();const t=$('#ptt');if(t)t.addEventListener('input',qNote)}}
 </script>
 </body>
