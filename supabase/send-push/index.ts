@@ -2,7 +2,8 @@
 // Envía notificaciones push a los celulares aunque la app esté cerrada.
 // La llama la base de datos (ver supabase/push.sql) cuando:
 //   - alguien pide ayuda (urgente o normal)  -> avisa a coordinación, médicos, guardavidas y DEV
-//   - se activa un protocolo de emergencia   -> avisa a TODO el personal
+//   - se activa un protocolo de emergencia   -> avisa a TODO el personal (con modo guardia activo: solo a DEV)
+//   - empieza o termina el modo guardia      -> avisa al personal (no a DEV)
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -36,7 +37,17 @@ Deno.serve(async (req) => {
   } else if (body.type === "protocol") {
     const { data: s } = await db.from("site_alerts").select("*").eq("kind", "protocolo").maybeSingle();
     if (!s?.active) return Response.json({ sent: 0, motivo: "protocolo apagado" });
+    // Durante el modo guardia el protocolo es una prueba: solo se avisa a los desarrolladores
+    const { data: g } = await db.from("site_alerts").select("active").eq("kind", "guardia").maybeSingle();
+    if (g?.active) roles = ["DEV"];
     msg = { title: "⚠ PROTOCOLO ACTIVADO", body: `${s.title ?? "Emergencia"} — abrí Brisa ahora.`, tag: "protocolo", urgent: true };
+  } else if (body.type === "guardia") {
+    // Empieza o termina el horario de guardia: se avisa al personal (los desarrolladores ya lo saben)
+    const { data: g } = await db.from("site_alerts").select("*").eq("kind", "guardia").maybeSingle();
+    roles = ["COORD_GENERAL", "COORD_ESCUELA", "PROFESOR", "MONITOR", "MEDICO", "GUARDAVIDAS", "ENCARGADO_MATERIAL"];
+    msg = g?.active
+      ? { title: "🛠 Horario de guardia", body: `${g.title ?? "Revisión general"} — Brisa queda en pausa un rato. Si tenés una urgencia, avisá a coordinación en persona.`, tag: "guardia", urgent: false }
+      : { title: "✅ Brisa ya está disponible", body: "Terminó el horario de guardia. Ya podés volver a usar la app.", tag: "guardia", urgent: false };
   } else {
     return new Response("Tipo desconocido", { status: 400 });
   }
