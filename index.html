@@ -369,6 +369,18 @@ tbody tr{transition:background .12s}
 .pdet{margin:10px 0;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.pdet summary{cursor:pointer;font-weight:700;font-size:13.5px}
 .crg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.cri{padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2)}
 .pls{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.pls .pill{font-size:10.5px}
+/* ===== Materiales unificados ===== */
+.mtabs{display:flex;gap:6px;margin:0 0 14px;padding:4px;border-radius:14px;background:var(--panel2);border:1px solid var(--line)}
+.mtabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 8px;border:0;border-radius:10px;background:none;color:var(--muted);font-weight:800;font-size:13.5px}
+.mtabs button.on{background:var(--panel);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.15)}.mtabs button.on .i{color:var(--c,var(--acc))}
+.mtype{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 6px}
+.mtype button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 6px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);color:var(--text);font-weight:800;font-size:13px}
+.mtype button.on{border-color:var(--c,var(--acc));background:color-mix(in srgb,var(--c,var(--acc)) 14%,var(--panel2))}.mtype button[data-t="Daño"].on{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--panel2))}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.loanc{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card)}.loanc.old{border-color:color-mix(in srgb,var(--warn) 55%,var(--line))}
+.ldet{display:grid;gap:5px;margin:10px 0}.ldet>div{display:flex;align-items:center;gap:8px;font-size:13.5px}.ldet .i{width:16px;height:16px;color:var(--muted)}
+.lfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--line)}
+@media(max-width:760px){.mtabs{margin:0 0 10px}.mtabs button{padding:8px 4px;font-size:12px;gap:4px;flex-direction:column}.mtabs .cnt{position:static}.lgrid{grid-template-columns:1fr;gap:8px}.loanc{padding:11px 12px}.ldet>div{font-size:13px}.mtype button{padding:9px 4px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -1020,7 +1032,7 @@ function appCard(){const ios=isIOS(),np=('Notification' in window)?Notification.
 </script>
 <script>
 /* ===== Mejoras de calidad de vida (QoL v1) ===== */
-const QOL_V='qol2',DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const QOL_V='qol3',DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 /* --- Ahora mismo: qué hace cada grupo según el cronograma --- */
 function cronNow(t,now,d){const s=t.sheet,rows=[];for(let r=1;r<s.R;r++){const tm=String(s.cells[r+',0']||'').match(/(\d{1,2}):(\d{2})/g)||[];if(!tm.length)continue;const mm=tm.map(x=>{const[a,b]=x.split(':');return+a*60+ +b});rows.push({s:mm[0],e:mm[1]||null,v:String(s.cells[r+','+d]||'').trim()})}
@@ -1042,7 +1054,7 @@ setInterval(()=>{const e=document.getElementById('nowc');if(e&&page==='home')e.i
 /* --- Accesos rápidos según el rol --- */
 function quick(){const q=[['help','Pedir ayuda',"helpModal()",'d']];
  if(canAtt())q.push(['check','Tomar asistencia',"go('attendance')",'']);
- q.push(['swap','Registrar material',"movModal()",'']);
+ q.push(['swap','Sacar o devolver material',"movModal()",'']);
  if(can('publicar_avisos'))q.push(['mega','Publicar aviso',"newsModal()",'']);if(can('activar_protocolo'))q.push(['alert','Protocolo',"protoModal()",'d']);
  if(isSup()&&pend().length)q.unshift(['bell','Atender ('+pend().length+')',"go('help')",'d']);
  q.push(['bug','Reportar un problema',"fbModal()",'']);
@@ -1067,6 +1079,7 @@ function whatsNew(force,tries=0){if(!force&&store.get('brisa-news',null)===QOL_V
  if($('#modalRoot').firstChild||!$('#lock').classList.contains('hidden')||$('#app').classList.contains('hidden')){if(tries<10)setTimeout(()=>whatsNew(force,tries+1),3000);return}
  store.set('brisa-news',QOL_V);
  modal('✨ ¿Qué hay de nuevo en Brisa?',`<div class="wn">${[
+  ['📦','Materiales en un solo lugar','Inventario, En uso e Historial ahora están juntos en Materiales. Al sacar algo se anota quién lo usa, quién lo pidió, para qué grupo y para qué; en “En uso” ves quién tiene cada cosa y lo devolvés con un toque.'],
   ['📱','Nueva versión para celulares','Diseño propio para el teléfono: letras y botones más grandes, menos cosas por pantalla, cronograma día por día y el botón rojo de Ayuda siempre en el centro de la barra de abajo. Tocá tu foto o “Más” para ver todas las secciones.'],
   ['⏱','Ahora mismo','En el Inicio ves qué está haciendo cada grupo, cuánto falta y qué viene después. Tocá un grupo para abrir su cronograma.'],
   ['⚡','Accesos rápidos','Botones arriba del Inicio para lo que más usás: pedir ayuda, tomar asistencia, registrar material y más.'],
@@ -1117,7 +1130,7 @@ function mobileHome(){const h=new Date().getHours(),g=h<6?'Buenas noches':h<13?'
  let stc;if(U.length)stc=`<button class="mstat bad" onclick="go('help')"><span class="msi">${ic('alert')}</span><span><b>${U.length} urgente${U.length>1?'s':''} sin atender</b><small>Tocá para atender ahora</small></span></button>`;
  else if(P.length)stc=`<button class="mstat warn" onclick="go('help')"><span class="msi">${ic('bell')}</span><span><b>${P.length} solicitud${P.length>1?'es':''} ${isSup()?'esperando':'tuya'+(P.length>1?'s':'')+' pendiente'+(P.length>1?'s':'')}</b><small>${isSup()?'Tocá para verlas':'Ya le llegó a coordinación'}</small></span></button>`;
  else stc=`<div class="mstat ok"><span class="msi">${ic('check')}</span><span><b>Todo en calma</b><small>No hay solicitudes pendientes</small></span></div>`;
- const q=[];if(isSup()&&pend().length)q.push(['bell','Atender',"go('help')",'#ef4444']);if(canAtt())q.push(['check','Asistencia',"go('attendance')",'#22c55e']);q.push(['swap','Registrar material',"movModal()",'#0ea5e9']);if(isMat())q.push(['box','Materiales',"go('inventory')",'#f59e0b']);if(can('publicar_avisos'))q.push(['mega','Publicar aviso',"newsModal()",'#f97316']);q.push(['mega','Avisos',"go('news')",'#f97316']);if(can('activar_protocolo'))q.push(['alert','Protocolo',"protoModal()",'#b91c1c']);
+ const q=[];if(isSup()&&pend().length)q.push(['bell','Atender',"go('help')",'#ef4444']);if(canAtt())q.push(['check','Asistencia',"go('attendance')",'#22c55e']);q.push(['swap','Sacar / devolver',"movModal()",'#0ea5e9']);if(isMat())q.push(['box','Materiales',"go('inventory')",'#f59e0b']);if(can('publicar_avisos'))q.push(['mega','Publicar aviso',"newsModal()",'#f97316']);q.push(['mega','Avisos',"go('news')",'#f97316']);if(can('activar_protocolo'))q.push(['alert','Protocolo',"protoModal()",'#b91c1c']);
  const seen=new Set(),qq=q.filter(x=>!seen.has(x[1])&&seen.add(x[1])).slice(0,6);
  let w='';if(isSup()){const o=helps.filter(x=>x.st!=='Resuelta').slice(0,3);if(o.length)w+=`<div class="msec"><span>Solicitudes abiertas</span><button onclick="go('help')">Ver todas</button></div><div class="mlistc">${o.map(x=>`<button class="mrow" onclick="go('help')"><span class="mrt"><b>${esc(x.type)} <span class="pill ${x.pri==='Urgente'?'r':'b'}">${x.pri}</span></b><small class="muted">${esc(x.who)} · hace ${ago2(x.at)}</small></span></button>`).join('')}</div>`}
  if(isMat()){const l=items.filter(i=>i.total&&i.avail/i.total<=.3).slice(0,3);if(l.length)w+=`<div class="msec"><span>Stock bajo</span><button onclick="go('inventory')">Ver</button></div><div class="mlistc">${l.map(i=>`<div class="mrow"><span class="mrt"><b>${esc(i.name)}</b><small class="muted">quedan ${i.avail} de ${i.total}</small></span></div>`).join('')}</div>`}
@@ -1216,6 +1229,85 @@ function crModal(id){if(!accessOk)return needSql();const c=id?crs.find(x=>x.id==
  window.__crp=c;crRefresh()}
 function crRefresh(){const c=window.__crp,b=$('#crb').value;$('#crw').innerHTML=permBoxes(b,effPerms(b,b===c.base_role?c.perms:{},null),'crp')}
 function crDel(id){const c=crs.find(x=>x.id===id);if(!c)return;confirmBox('Eliminar rol','¿Eliminar el rol “'+esc(c.name)+'”? Las personas que lo tengan vuelven a su rol base ('+esc(ROLES[c.base_role])+').',async()=>{const{error}=await sb.rpc('delete_custom_role',{p_id:id});if(error)return toast('No se pudo eliminar: '+error.message,'er');log('Eliminó el rol '+c.name);Snd.play('ok');toast('Rol eliminado.','ok');await loadAccess();usersPg()})}
+</script>
+<script>
+/* ===== Materiales unificados: Inventario, En uso e Historial en una sola sección ===== */
+let matTab='inv',loans=[],loansOk=true,hf2='all',hq='',mvType='Salida',mvLoan=null;
+for(let i=NAV.length-1;i>=0;i--)if(NAV[i][0]==='movements'||NAV[i][0]==='loans')NAV.splice(i,1);
+{const _g=go;go=function(p){if(p==='movements'){matTab='hist';p='inventory'}else if(p==='loans'){matTab='uso';p='inventory'}return _g(p)}}
+const mapL=r=>({id:r.id,item_id:r.item_id!=null?String(r.item_id):'',it:r.item_name,q:+r.qty||0,ret:+r.returned||0,who:r.borrower||'',req:r.requested_by||'',grp:r.grp||'',why:r.purpose||'',by:r.out_by||'',d:new Date(r.created_at),rd:r.returned_at?new Date(r.returned_at):null,closed:!!r.closed});
+LD.loans=async()=>{const{data,error}=await sb.from('loans').select('*').order('created_at',{ascending:false}).limit(300);if(error){loansOk=false;loans=[];return}loansOk=true;loans=(data||[]).map(mapL)};
+LD.movements=async()=>{const{data}=await sb.from('movements').select('*').order('created_at',{ascending:false}).limit(300);mov=(data||[]).map(r=>({id:r.id,d:new Date(r.created_at),u:r.user_name,a:r.action,it:r.item_name,q:r.qty,det:r.reason||r.motivo||r.note||r.detail||''}))};
+if(!SB.url){const T=m=>new Date(Date.now()-m*6e4);loans=[{id:'l1',item_id:'DEP-001',it:'Pelotas de fútbol',q:4,ret:0,who:'Prof. Flor',req:'Prof. Flor',grp:'Grupo 3, 4 y 5',why:'Juegos motores',by:'Ana Ruiz',d:T(18),rd:null,closed:false},{id:'l2',item_id:'NAT-001',it:'Tablas de natación',q:5,ret:0,who:'Prof. Sonia',req:'Gabi (guardavidas)',grp:'Grupo 9 años',why:'Pileta',by:'Gena',d:T(250),rd:null,closed:false}];mov.forEach(m=>{if(m.it==='Pelotas de fútbol'&&m.q===4&&m.a==='Salida')m.det='Usa: Prof. Flor · Grupo: Grupo 3, 4 y 5 · Para: Juegos motores'})}
+const iKey=i=>String(i.id!=null?i.id:i.code),openL=()=>loans.filter(l=>!l.closed&&l.q-l.ret>0),
+ lItem=l=>items.find(i=>iKey(i)===l.item_id)||items.find(i=>i.name===l.it),
+ detTxt=o=>[o.who&&'Usa: '+o.who,o.req&&o.req!==o.who&&'Pidió: '+o.req,o.grp&&'Grupo: '+o.grp,o.why&&'Para: '+o.why].filter(Boolean).join(' · '),
+ sinceTxt=d=>{const m=Math.round((Date.now()-d)/6e4);return m<1?'recién':m<60?'hace '+m+' min':'hace '+Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'')};
+function legacyOut(){const L=openL();return items.map(i=>{const out=i.total-i.avail-i.dmg,reg=L.filter(l=>lItem(l)===i).reduce((a,l)=>a+l.q-l.ret,0);return[i,out-reg]}).filter(x=>x[1]>0)}
+let pnames=[];
+function people(){const s=new Set(pnames);crons().forEach(t=>{const m=t.name.match(/Prof\.\s*([^·]+)$/);if(m)s.add('Prof. '+m[1].trim())});(window.__users||[]).forEach(u=>u.name&&s.add(u.name));loans.forEach(l=>{l.who&&s.add(l.who);l.req&&s.add(l.req)});mov.forEach(m=>m.u&&s.add(m.u));if(user.name)s.add(user.name);return[...s].filter(x=>x&&!/^Prueba/.test(x)).sort((a,b)=>a.localeCompare(b,'es'))}
+const profGroup=n=>{const k=nz(n).replace(/^prof /,'');if(!k)return'';const t=crons().find(t=>{const m=t.name.match(/Prof\.\s*([^·]+)$/);return m&&nz(m[1])===k});return t?gname(t).split(' · ')[0]:''};
+/* --- Ventana para registrar: Sacar, Devolver o Daño --- */
+movModal=function(idx,type,loanId){if(!items.length)return toast('Primero cargá al menos un material.','er');mvType=type||(loanId?'Devolución':'Salida');mvLoan=loanId||null;
+ if(sb&&!pnames.length)sb.from('profiles').select('name').eq('active',true).then(r=>{if(r.data){pnames=r.data.map(x=>x.name);const dl=$('#ppl');if(dl)dl.innerHTML=people().map(n=>`<option value="${esc(n)}">`).join('')}});
+ modal('Registrar material',`<div class="mtype" role="group" aria-label="Tipo de movimiento">${[['Salida','Sacar','loan'],['Devolución','Devolver','swap'],['Daño','Daño o pérdida','alert']].map(([k,l,i])=>`<button data-t="${k}" class="${k===mvType?'on':''}" aria-pressed="${k===mvType}" onclick="mvType='${k}';mvFields(${idx==null?'null':idx})">${ic(i)}<span>${l}</span></button>`).join('')}</div><div id="mvf"></div><datalist id="ppl">${people().map(n=>`<option value="${esc(n)}">`).join('')}</datalist><datalist id="actl">${acts.map(a=>`<option value="${esc(a.name)}">`).join('')}</datalist>`,mvSave,'Registrar');mvFields(idx)}
+function mvFields(idx){document.querySelectorAll('.mtype button').forEach(b=>{const on=b.dataset.t===mvType;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});const t=mvType,f=$('#mvf');if(!f)return;
+ const itemSel=(onlyAvail,sel)=>`<div class="field"><label for="mi">Material</label><select id="mi">${items.map((x,i)=>`<option value="${i}" ${i===sel?'selected':''} ${onlyAvail&&!x.avail?'disabled':''}>${esc(x.name)} — ${x.avail} disponible${x.avail===1?'':'s'}</option>`).join('')}</select></div>`;
+ const firstAvail=idx!=null?idx:items.findIndex(x=>x.avail>0);
+ if(t==='Salida'){const me=inR('PROFESOR','MONITOR')?user.name:'';f.innerHTML=itemSel(true,firstAvail)+`<div class="row"><div class="field" style="flex:1"><label for="mq">Cantidad</label><input id="mq" type="number" min="1" value="1" inputmode="numeric"></div><div class="field" style="flex:2"><label for="mgp">Grupo</label><select id="mgp"><option value="">— Sin grupo —</option>${GRP.map(g=>`<option>${g}</option>`).join('')}</select></div></div>
+  <div class="field"><label for="mw">¿Quién lo va a usar? *</label><input id="mw" list="ppl" maxlength="60" placeholder="Ej. Prof. Flor" value="${esc(me)}" autocomplete="off"></div>
+  <div class="field"><label for="mp">¿Quién lo pidió?</label><input id="mp" list="ppl" maxlength="60" value="${esc(user.name)}" autocomplete="off"></div>
+  <div class="field"><label for="my">¿Para qué o dónde?</label><input id="my" list="actl" maxlength="80" placeholder="Ej. Juegos motores, cancha"></div>
+  <div class="note">Se registra automáticamente: <b>${esc(user.name)}</b> · fecha y hora actuales.</div>`;
+  const w=$('#mw'),g=$('#mgp'),sync=()=>{const gg=profGroup(w.value);if(gg&&!g.value)g.value=gg};w.oninput=sync;sync()}
+ else if(t==='Devolución'){const L=openL(),leg=legacyOut();if(!L.length&&!leg.length){f.innerHTML=`<div class="empty">${ic('check')}<div>No hay materiales prestados para devolver.</div></div>`;return}
+  const sel=mvLoan||(idx!=null?(L.find(l=>lItem(l)===items[idx])||{}).id||'__'+idx:(L[0]?L[0].id:'__'+items.indexOf(leg[0][0])));
+  f.innerHTML=`<div class="field"><label for="ml">¿Qué se devuelve?</label><select id="ml">${L.map(l=>`<option value="${esc(l.id)}" ${l.id===sel?'selected':''}>${l.q-l.ret} × ${esc(l.it)} — ${esc(l.who)} (${sinceTxt(l.d)})</option>`).join('')}${leg.map(([i,n])=>`<option value="__${items.indexOf(i)}" ${'__'+items.indexOf(i)===sel?'selected':''}>${n} × ${esc(i.name)} — sin responsable registrado</option>`).join('')}</select></div>
+  <div class="row"><div class="field" style="flex:1"><label for="mq">Cantidad que vuelve</label><input id="mq" type="number" min="1" inputmode="numeric"></div><div class="field" style="flex:1"><label for="md">De esas, ¿cuántas dañadas o perdidas?</label><input id="md" type="number" min="0" value="0" inputmode="numeric"></div></div><div id="mlinfo" class="note"></div>`;
+  const upd=()=>{const v=$('#ml').value,l=loans.find(x=>x.id===v),i=l?lItem(l):items[+v.slice(2)],mx=l?l.q-l.ret:(leg.find(x=>x[0]===i)||[0,0])[1];$('#mq').value=mx;$('#mq').max=mx;
+   $('#mlinfo').innerHTML=l?`Lo tiene <b>${esc(l.who)}</b>${l.grp?' · '+esc(l.grp):''}${l.why?' · '+esc(l.why):''} · salió ${fd(l.d)}${l.ret?` · ya devolvió ${l.ret}`:''}`:'Este material salió antes de que se registrara quién lo usa.'};$('#ml').onchange=upd;upd()}
+ else{f.innerHTML=itemSel(true,firstAvail)+`<div class="field"><label for="mq">Cantidad</label><input id="mq" type="number" min="1" value="1" inputmode="numeric"></div><div class="field"><label for="my">¿Qué pasó?</label><input id="my" maxlength="80" placeholder="Ej. se pinchó, se perdió"></div>`}}
+async function doMov(it,t,q,det){if(sb){const{error}=await sb.rpc('register_movement',{p_item:it.id,p_type:t,p_qty:q,p_reason:det||''});if(error){bad('mq',error.message);return false}}
+ else{if(t==='Devolución')it.avail+=q;else{it.avail-=q;if(t==='Daño'){it.dmg+=q;it.st='Revisar'}}mov.unshift({d:new Date(),u:user.name,a:t,it:it.name,q,det:det||''})}log(t+' de '+q+' × '+it.name+(det?' ('+det+')':''));return true}
+async function mvSave(){const t=mvType,b=$('#msave'),fin=async(msg)=>{if(sb)await Promise.all([loadT('items'),loadT('movements'),loansOk?loadT('loans'):null]);closeModal();Snd.play('move');toast(msg,'ok');if(page==='inventory')invPg();else go(page)};
+ const busy=v=>{if(b)b.disabled=v};
+ if(t==='Salida'){const it=items[+$('#mi').value],q=+$('#mq').value,who=$('#mw').value.replace(/\s+/g,' ').trim(),req=$('#mp').value.replace(/\s+/g,' ').trim()||user.name,grp=$('#mgp').value,why=$('#my').value.trim();
+  if(!it)return bad('mi','Elegí un material.');if(!Number.isInteger(q)||q<1)return bad('mq','Ingresá una cantidad entera mayor a 0.');if(q>it.avail)return bad('mq','Solo hay '+it.avail+' disponibles.');if(who.length<2)return bad('mw','Indicá quién lo va a usar.');
+  busy(true);if(!await doMov(it,'Salida',q,detTxt({who,req,grp,why}))){busy(false);return}
+  const row={item_id:iKey(it),item_name:it.name,qty:q,borrower:who,requested_by:req,grp:grp||null,purpose:why||null,out_by:user.name};
+  if(sb&&loansOk){const{error}=await sb.from('loans').insert(row);if(error)toast('Se registró la salida, pero no se pudo guardar quién lo tiene.','er')}else if(!sb)loans.unshift(mapL({...row,id:'l'+Date.now(),returned:0,created_at:new Date().toISOString(),closed:false}));
+  return fin(q+' × '+it.name+' para '+who+'.')}
+ if(t==='Devolución'){if(!$('#ml'))return closeModal();const v=$('#ml').value,l=loans.find(x=>x.id===v),it=l?lItem(l):items[+v.slice(2)],q=+$('#mq').value,dm=+($('#md').value||0),mx=+$('#mq').max;
+  if(!it)return bad('ml','No se encontró ese material en el inventario.');if(!Number.isInteger(q)||q<1)return bad('mq','Ingresá una cantidad entera mayor a 0.');if(q>mx)return bad('mq','Como máximo '+mx+'.');if(!Number.isInteger(dm)||dm<0||dm>q)return bad('md','Entre 0 y '+q+'.');
+  busy(true);if(!await doMov(it,'Devolución',q,l?'Devuelve: '+l.who:'')){busy(false);return}
+  if(dm>0)await doMov(it,'Daño',dm,'Volvió dañado o perdido'+(l?' · '+l.who:''));
+  if(l){const ret=l.ret+q,closed=ret>=l.q;if(sb&&loansOk){await sb.from('loans').update({returned:ret,closed,returned_at:closed?new Date().toISOString():null}).eq('id',l.id)}else{l.ret=ret;l.closed=closed;if(closed)l.rd=new Date()}}
+  return fin('Devolución registrada: '+q+' × '+it.name+(dm?' ('+dm+' dañada'+(dm>1?'s':'')+')':'')+'.')}
+ const it=items[+$('#mi').value],q=+$('#mq').value;if(!it)return bad('mi','Elegí un material.');if(!Number.isInteger(q)||q<1)return bad('mq','Ingresá una cantidad entera mayor a 0.');if(q>it.avail)return bad('mq','Solo hay '+it.avail+' disponibles.');
+ busy(true);if(!await doMov(it,'Daño',q,$('#my').value.trim())){busy(false);return}return fin('Daño registrado: '+q+' × '+it.name+'.')}
+/* --- Pestaña En uso: quién tiene cada cosa --- */
+function usoHtml(){const L=openL(),leg=legacyOut(),units=L.reduce((a,l)=>a+l.q-l.ret,0)+leg.reduce((a,x)=>a+x[1],0),ppl=new Set(L.map(l=>l.who)).size;
+ if(!L.length&&!leg.length)return`<div class="card">${emptyBox('check','No hay materiales en uso: todo está en el depósito.')}</div>`;
+ return(loansOk?'':`<div class="note" style="margin-bottom:12px">Para ver quién tiene cada cosa falta un paso en Supabase: ejecutá <b>supabase/prestamos.sql</b>.</div>`)+`<p class="muted sm" style="margin:0 0 10px"><b>${units}</b> unidad${units===1?'':'es'} afuera${ppl?' · '+ppl+' persona'+(ppl===1?'':'s'):''}</p><div class="lgrid">${L.sort((a,b)=>a.d-b.d).map(l=>{const old=Date.now()-l.d>3*36e5;return`<div class="loanc ${old?'old':''}"><div class="mih"><b>${l.q-l.ret} × ${esc(l.it)}</b><span class="pill ${old?'w':'b'}">${sinceTxt(l.d)}</span></div>
+ <div class="ldet"><div>${ic('users')}<span>Lo usa <b>${esc(l.who)}</b></span></div>${l.req&&l.req!==l.who?`<div>${ic('help')}<span>Lo pidió ${esc(l.req)}</span></div>`:''}${l.grp?`<div>${ic('cal')}<span>${esc(l.grp)}</span></div>`:''}${l.why?`<div>${ic('form')}<span>${esc(l.why)}</span></div>`:''}</div>
+ <div class="lfoot"><span class="muted sm">Registró ${esc(l.by||'—')} · ${fd(l.d)}${l.ret?` · ya devolvió ${l.ret}`:''}</span><button class="btn sm" onclick="movModal(null,'Devolución','${esc(l.id)}')">${ic('swap')} Devolver</button></div></div>`}).join('')}
+ ${leg.map(([i,n])=>`<div class="loanc"><div class="mih"><b>${n} × ${esc(i.name)}</b><span class="pill">sin datos</span></div><p class="muted sm" style="margin:6px 0">Salió antes de que se registrara quién lo usa.</p><div class="lfoot"><span></span><button class="btn s sm" onclick="movModal(${items.indexOf(i)},'Devolución','__${items.indexOf(i)}')">${ic('swap')} Devolver</button></div></div>`).join('')}</div>`}
+/* --- Pestaña Historial: todo lo que entró y salió --- */
+function histRows(){const q=nz(hq);return mov.filter(m=>(hf2==='all'||m.a===hf2)&&(!q||nz([m.it,m.u,m.det,m.a].join(' ')).includes(q)))}
+function histHtml(){const n=k=>mov.filter(m=>k==='all'||m.a===k).length;
+ return`<div class="bar"><div class="search">${ic('search')}<input id="hq" type="search" placeholder="Buscar material, persona o grupo" aria-label="Buscar en el historial" value="${esc(hq)}"></div></div><div class="bar" role="group" aria-label="Filtrar">${[['all','Todo'],['Salida','Salidas'],['Devolución','Devoluciones'],['Daño','Daños']].map(([k,l])=>`<button class="btn ${hf2===k?'':'s'} sm" aria-pressed="${hf2===k}" onclick="hf2='${k}';invPg()">${l} <span class="cnt">${n(k)}</span></button>`).join('')}</div><div class="card" id="hout">${histTable()}</div>`}
+function histTable(){const R=histRows();if(!R.length)return emptyBox('swap',mov.length?'No hay movimientos con ese filtro.':'Todavía no hay movimientos.');
+ return`<div class="tw"><table><thead><tr><th>Fecha</th><th>Operación</th><th>Material</th><th>Cant.</th><th>Detalle</th><th>Registró</th>${isTop()?'<th></th>':''}</tr></thead><tbody>${R.map(m=>`<tr><td>${fd(m.d)}</td><td><span class="pill ${m.a==='Salida'?'b':m.a==='Daño'?'r':''}">${esc(m.a)}</span></td><td><b>${esc(m.it)}</b></td><td>${m.q}</td><td style="white-space:normal;min-width:180px">${esc(m.det||'—')}</td><td>${esc(m.u)}</td>${isTop()?`<td><button class="btn s sm" aria-label="Eliminar movimiento" onclick="delMov(${mov.indexOf(m)})">${ic('x')}</button></td>`:''}</tr>`).join('')}</tbody></table></div>`}
+/* --- Sección Materiales con pestañas --- */
+invPg=function(){const op=(a,k)=>`<option value="">${k}</option>`+[...new Set(items.map(i=>i[a]))].map(c=>`<option ${inv[a]===c?'selected':''}>${esc(c)}</option>`).join(''),nU=openL().reduce((a,l)=>a+l.q-l.ret,0)+legacyOut().reduce((a,x)=>a+x[1],0);
+ const tabs=`<div class="mtabs" role="tablist" aria-label="Materiales">${[['inv','Inventario','box',items.length],['uso','En uso','loan',nU],['hist','Historial','swap',mov.length]].map(([k,l,i,c])=>`<button role="tab" aria-selected="${matTab===k}" class="${matTab===k?'on':''}" onclick="matTab='${k}';invPg()">${ic(i)}<span>${l}</span>${c?`<span class="cnt">${c}</span>`:''}</button>`).join('')}</div>`;
+ const btns=`<button class="btn" onclick="movModal(null,'Salida')">${ic('loan')} Sacar material</button> <button class="btn s" onclick="movModal(null,'Devolución')">${ic('swap')} Devolver</button>${isMat()?` <button class="btn s" onclick="itemModal()">${ic('plus')} Nuevo artículo</button>`:''}`;
+ const body=matTab==='uso'?usoHtml():matTab==='hist'?histHtml():`<div class="bar"><div class="search">${ic('search')}<input id="iq" type="search" placeholder="Buscar por nombre o código" aria-label="Buscar artículo" value="${esc(inv.q)}"></div><select id="ic" aria-label="Categoría">${op('cat','Todas las categorías')}</select><select id="il" aria-label="Ubicación">${op('loc','Todas las ubicaciones')}</select><div class="seg"><button aria-label="Vista de tabla" aria-pressed="${inv.view==='table'}" onclick="inv.view='table';invPg()">${ic('list')}</button><button aria-label="Vista de tarjetas" aria-pressed="${inv.view==='cards'}" onclick="inv.view='cards';invPg()">${ic('grid')}</button></div></div><div id="io"></div>`;
+ out(head('Materiales','Stock, quién tiene cada cosa y todo lo que entró y salió.',btns)+tabs+body);
+ if(matTab==='inv'){$('#iq').oninput=e=>{inv.q=e.target.value;invList()};$('#ic').onchange=e=>{inv.cat=e.target.value;invList()};$('#il').onchange=e=>{inv.loc=e.target.value;invList()};invList()}
+ if(matTab==='hist'){const i=$('#hq');i.oninput=e=>{hq=e.target.value;$('#hout').innerHTML=histTable()}}};
+{const _il=invList;invList=function(){if(!$('#io')){if(page==='inventory'&&matTab!=='inv'&&!$('#modalRoot').firstChild&&!(document.activeElement&&document.activeElement.id==='hq'))invPg();return}_il()}}
+{const _r=refresh;refresh=function(){_r();try{const t=$('#mtitle');if(t&&page==='inventory')t.textContent='Materiales'}catch(e){}}}
 </script>
 </body>
 </html>
