@@ -1329,6 +1329,8 @@ function pwFields(id,mc,def){return`<div class="field"><label for="${id}">Contra
 <script>
 /* ===== Novedades: historial de actualizaciones (la más nueva primero) ===== */
 const CHANGELOG=[
+ {v:'2026-12-14b',f:'14 de diciembre',t:'Quién está conectado',it:[
+  ['🟢','Laboratorio › Conectados','Nueva pestaña en el Laboratorio DEV: muestra en vivo quién está conectado, si está usando la app o la tiene en segundo plano, desde qué hora, en qué dispositivo y en qué pantalla está. Para quienes se desconectaron, muestra la última vez.']]},
  {v:'2026-12-14a',f:'14 de diciembre',t:'Revisión completa antes del inicio',it:[
   ['📡','Pedidos de ayuda sin señal','Si no hay conexión, el pedido de ayuda ya no se pierde: queda guardado en el teléfono, aparece un cartel rojo y se envía solo apenas vuelve la señal (las urgentes hacen sonar la sirena igual).'],
   ['🤝','Dos coordinadores a la vez','Si dos personas tocan “Tomar” en la misma alerta al mismo tiempo, una la toma y la otra ve quién la tomó. Antes la alerta podía quedar como resuelta sin que nadie la atendiera.'],
@@ -1546,5 +1548,63 @@ helpStep=async function(id){const h=helps.find(x=>String(x.id)===String(id));if(
   if(Date.now()-last<1500)return;last=Date.now();return _t('Sin conexión: no se guardó. Revisá la señal y probá de nuevo.','er')}
  return _t(m,k)}}
 </script>
+<script>
+/* 14/12: Laboratorio DEV › Conectados (presencia en tiempo real, sin tocar la base) */
+{let pch=null,pUid=null,pSent='',pBad=0,onl={},seen={},team=null,oFil='all';
+ const SK='brisa-online-seen';try{seen=JSON.parse(localStorage.getItem(SK)||'{}')}catch(e){}
+ const saveSeen=()=>{try{localStorage.setItem(SK,JSON.stringify(seen))}catch(e){}};
+ const sinceK=id=>'brisa-since-'+id;
+ function since(){let v=+localStorage.getItem(sinceK(uid));if(!v){v=Date.now();try{localStorage.setItem(sinceK(uid),v)}catch(e){}}return v}
+ function meta(){let pw=false;try{pw=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){}
+  return{uid:uid,name:user.name,role:user.role,dev:isMob()?'Celular':'PC',app:pw,since:since(),vis:document.visibilityState,pg:typeof page==='string'?page:'',at:Date.now()}}
+ function track(force){if(!pch||pch.state!=='joined')return;const m=meta(),k=m.vis+'|'+m.pg;if(!force&&k===pSent)return;pSent=k;pch.track(m).catch(()=>{})}
+ function sync(){if(!pch)return;const st=pch.presenceState();onl={};
+  for(const k in st){const ms=st[k]||[];if(!ms.length)continue;onl[k]=ms.map(x=>({...x}));seen[k]={at:Date.now(),name:ms[0].name,role:ms[0].role}}
+  saveSeen();if(page==='dev'&&devTab==='online')onlRender()}
+ function pStart(){pUid=uid;pSent='';pBad=0;
+  pch=sb.channel('brisa-online',{config:{presence:{key:String(uid)}}});
+  pch.on('presence',{event:'sync'},sync).on('presence',{event:'leave'},({key})=>{seen[key]=Object.assign(seen[key]||{},{at:Date.now()});saveSeen()})
+   .subscribe(st=>{if(st==='SUBSCRIBED')track(true)})}
+ function pStop(){if(!pch)return;const c=pch;pch=null;try{c.untrack().catch(()=>{})}catch(e){}sb.removeChannel(c).catch(()=>{})}
+ setInterval(()=>{const on=sb&&typeof uid!=='undefined'&&uid&&user&&!$('#app').classList.contains('hidden');
+  if(!on){if(pch){try{localStorage.removeItem(sinceK(pUid))}catch(e){}pStop()}return}
+  if(!pch||pUid!==uid){pStop();pStart();return}
+  if(pch.state!=='joined'&&pch.state!=='joining'){if(++pBad>2){pStop();pStart()}}else{pBad=0;track()}},4000);
+ addEventListener('visibilitychange',()=>track());
+ const RN=r=>(ROLES[r]||r)||'';
+ const hm=ms=>{const m=Math.max(0,Math.round((Date.now()-ms)/60000));if(m<1)return'recién';if(m<60)return m+' min';const h=Math.floor(m/60);if(h<24)return h+' h '+(m%60?m%60+' min':'');const d=Math.floor(h/24);return d+(d===1?' día':' días')};
+ const ag=ms=>{const t=hm(ms);return t==='recién'?'recién':'hace '+t},hr=ms=>new Date(ms).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});
+ const PGN={home:'Inicio',dashboard:'Panel',help:'Alertas',inventory:'Materiales',schedule:'Cronogramas',attendance:'Asistencia',activities:'Actividades',news:'Anuncios',users:'Equipo',reports:'Reportes',feedback:'Reportes',notifications:'Notificaciones',novedades:'Novedades',settings:'Ajustes',dev:'Laboratorio'};
+ async function loadTeam(){try{const{data}=await sb.from('profiles').select('id,username,name,role,active').order('name');team=(data||[]).filter(x=>x.active!==false)}catch(e){team=[]}if(page==='dev'&&devTab==='online')onlRender()}
+ window.onlFil=f=>{oFil=f;onlRender()};
+ window.onlRender=function(){const el=$('#onl');if(!el)return;
+  const prof=r=>r==='PROFESOR'||r==='MONITOR';
+  const ids=new Set([...Object.keys(onl),...(team||[]).map(t=>String(t.id))]);
+  let rows=[...ids].map(id=>{const t=(team||[]).find(x=>String(x.id)===id)||{},m=onl[id]||[],f=m[0]||{};
+   const act=m.some(x=>x.vis==='visible'),sinceMin=m.length?Math.min(...m.map(x=>x.since||x.at||Date.now())):null;
+   return{id,name:t.name||f.name||seen[id]&&seen[id].name||'—',user:t.username||'',role:t.role||f.role||seen[id]&&seen[id].role||'',m,on:m.length>0,act,since:sinceMin,last:seen[id]&&seen[id].at}});
+  if(oFil==='prof')rows=rows.filter(r=>prof(r.role));if(oFil==='on')rows=rows.filter(r=>r.on);
+  rows.sort((a,b)=>(b.on-a.on)||(b.act-a.act)||(a.name||'').localeCompare(b.name||''));
+  const all=[...ids].length,nOn=Object.keys(onl).length,nAct=Object.values(onl).filter(m=>m.some(x=>x.vis==='visible')).length,
+   nProf=Object.values(onl).filter(m=>prof(m[0]&&m[0].role)).length,nProfT=(team||[]).filter(t=>prof(t.role)).length;
+  const dot=r=>r.act?'<span class="ondot g" title="Usando la app ahora"></span>':r.on?'<span class="ondot y" title="Conectado, con la app en segundo plano"></span>':'<span class="ondot" title="No conectado"></span>';
+  const est=r=>r.act?'<b style="color:#16a34a">Usando la app</b>':r.on?'<b style="color:#ca8a04">En segundo plano</b>':'<span class="muted">No conectado</span>';
+  const devs=r=>r.m.map(x=>`${x.dev==='Celular'?'📱':'💻'} ${x.dev}${x.app?' (app)':''}${x.vis==='visible'&&x.pg?' · '+(PGN[x.pg]||x.pg):''}`).join('<br>')||'—';
+  el.innerHTML=`<div class="onk"><div><b>${nOn}</b><span>conectados</span></div><div><b>${nAct}</b><span>usando la app</span></div><div><b>${nProf}${nProfT?'/'+nProfT:''}</b><span>profes y monitores</span></div><div><b>${team?team.length:'…'}</b><span>cuentas activas</span></div></div>
+   <div class="bar" style="margin:10px 0">${[['all','Todos'],['prof','Profes y monitores'],['on','Solo conectados']].map(([k,l])=>`<button class="btn ${oFil===k?'':'s'} sm" onclick="onlFil('${k}')">${l}</button>`).join('')} <button class="btn s sm" onclick="onlReload()">↻ Actualizar</button></div>
+   ${isMob()?`<div class="onm">${rows.length?rows.map(r=>`<div class="onr">${dot(r)}<div style="flex:1;min-width:0"><div><b>${esc(r.name)}</b> <span class="muted sm">· ${esc(RN(r.role))}</span></div><div class="sm">${est(r)}${r.on?` · desde ${hr(r.since)} (${ag(r.since)})`:r.last?` · última vez ${ag(r.last)}`:''}</div>${r.on?`<div class="muted sm">${devs(r).replace(/<br>/g,' · ')}</div>`:''}</div></div>`).join(''):'<p class="muted">Nadie con este filtro.</p>'}</div>`:`<div class="tw"><table><thead><tr><th></th><th>Persona</th><th>Rol</th><th>Estado</th><th>Conectado desde</th><th>Dispositivo · dónde está</th><th>Última vez</th></tr></thead><tbody>${rows.length?rows.map(r=>`<tr><td>${dot(r)}</td><td>${esc(r.name)}${r.user?`<div class="muted sm">${esc(r.user)}</div>`:''}</td><td>${esc(RN(r.role))}</td><td>${est(r)}</td><td>${r.since?hr(r.since)+`<div class="muted sm">${ag(r.since)}</div>`:'—'}</td><td class="sm">${devs(r)}</td><td>${r.on?'Ahora':r.last?ag(r.last)+`<div class="muted sm">${new Date(r.last).toLocaleDateString('es-AR')+' '+hr(r.last)}</div>`:'<span class="muted">Sin datos</span>'}</td></tr>`).join(''):`<tr><td colspan="7" class="muted">Nadie con este filtro.</td></tr>`}</tbody></table></div>`}
+   <p class="muted sm" style="margin-top:8px">🟢 usando la app · 🟡 conectado con la app en segundo plano · ⚪ no conectado. "Conectado desde" es cuándo inició sesión en ese dispositivo. "Última vez" se guarda en este dispositivo desde que se abrió esta pestaña. Se actualiza solo.</p>`};
+ window.onlReload=()=>{loadTeam();sync();track(true)};
+ window.dvOnline=()=>`<div style="grid-column:1/-1">${dsec('Quién está conectado','<div id="onl"><p class="muted">Cargando…</p></div>')}</div>`;
+ if(!DT.some(x=>x[0]==='online'))DT.unshift(['online','Conectados']);
+ const _dp=devPg;devPg=function(){if(devTab!=='online')return _dp();
+  out(head('Laboratorio DEV','Probá cada parte del sistema desde acá.','<span class="pill r">Solo DEV</span>')+`<div class="bar" role="tablist">${DT.map(([k,l])=>`<button class="btn ${devTab===k?'':'s'} sm" role="tab" aria-selected="${devTab===k}" onclick="devTab='${k}';devPg()">${l}</button>`).join('')}</div><div class="g two">${dvOnline()}</div>`);
+  onlRender();if(!team&&sb)loadTeam()};
+ setInterval(()=>{if(page==='dev'&&devTab==='online'&&document.visibilityState==='visible')onlRender()},30000);
+ setInterval(()=>{if(sb&&page==='dev'&&devTab==='online')loadTeam()},120000);}
+</script>
+<style>.onm{display:flex;flex-direction:column;gap:2px}.onr{display:flex;gap:10px;align-items:flex-start;padding:9px 2px;border-bottom:1px solid color-mix(in srgb,currentColor 10%,transparent)}.onr .ondot{margin-top:5px;flex:none}.ondot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#cbd5e1}.ondot.g{background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.2)}.ondot.y{background:#eab308}
+.onk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.onk>div{background:color-mix(in srgb,var(--pri,#0ea5e9) 8%,transparent);border-radius:12px;padding:10px;text-align:center}.onk b{display:block;font-size:22px}.onk span{font-size:12px;opacity:.75}
+@media(max-width:760px){.onk{grid-template-columns:repeat(2,1fr)}}</style>
 </body>
 </html>
