@@ -525,7 +525,7 @@ function loanPg(){const r=items.filter(i=>i.total-i.avail-i.dmg>0);out(head('Mat
 /* ===== Solicitudes de ayuda ===== */
 function helpModal(){modal('Solicitar ayuda',`<div class="field"><label for="ht">Tipo</label><select id="ht"><option>Emergencia médica</option><option>Rescate en pileta</option><option>Actividad</option><option>Materiales</option><option>Convivencia</option><option>Otro</option></select></div><div class="field"><label for="hp">Prioridad</label><select id="hp"><option>Normal</option><option>Urgente</option></select></div><div class="field"><label for="hd">Descripción</label><textarea id="hd" rows="3" maxlength="300" placeholder="Contá brevemente qué necesitás"></textarea></div><div class="note">Se registran tu usuario y la hora de envío. ${sb?'Se avisa en tiempo real al equipo de coordinación.':'En esta demo no se avisa a otros dispositivos.'}</div>`,async()=>{
  const d=$('#hd').value.trim();if(d.length<5)return bad('hd','Describí la solicitud (mínimo 5 caracteres).');const pr=$('#hp').value;
- await newHelp({who:user.name,role:user.role,type:$('#ht').value,pri:pr,det:d});closeModal();toast((pr==='Urgente'?'Solicitud urgente registrada':'Solicitud registrada')+(sb?'':' (demo)')+'.',pr==='Urgente'?'er':'ok');go('help')},'Enviar')}
+ const r=await newHelp({who:user.name,role:user.role,type:$('#ht').value,pri:pr,det:d});if(!r)return;closeModal();if(r.queued)toast('Sin señal: tu pedido quedó guardado y se envía solo apenas vuelva la conexión.','er');else toast((pr==='Urgente'?'Solicitud urgente registrada':'Solicitud registrada')+(sb?'':' (demo)')+'.',pr==='Urgente'?'er':'ok');go('help')},'Enviar')}
 async function helpStep(id){const h=helps.find(x=>String(x.id)===String(id));if(!h||!isSup())return;
  if(h.st==='Pendiente'){if(sb){const{error}=await sb.rpc('advance_help',{p_id:h.id,p_note:null});if(error)return toast('No se pudo tomar la solicitud.','er');await loadT('helps')}else{h.st='En atención';h.by=user.name;h.tk=new Date()}log('Tomó solicitud de '+h.who);Snd.play('accepted');toast('Solicitud aceptada.','ok');return go('help')}
  modal('Resolver solicitud',`<div class="field"><label for="hn">Registro de resolución</label><textarea id="hn" rows="3" maxlength="300" placeholder="¿Qué se hizo?"></textarea></div>`,async()=>{const n=$('#hn').value.trim();if(n.length<3)return bad('hn','Registrá cómo se resolvió.');if(sb){const{error}=await sb.rpc('advance_help',{p_id:h.id,p_note:n});if(error)return toast('No se pudo resolver la solicitud.','er');await loadT('helps')}else{h.st='Resuelta';h.rs=new Date();h.note=n}log('Resolvió solicitud de '+h.who);closeModal();Snd.play('resolved');toast('Solicitud resuelta.','ok');go('help')},'Marcar resuelta')}
@@ -930,7 +930,7 @@ function lockTap(){Snd.init();vib([300,100,300]);const h=$('#lock .ah');if(h)h.r
 async function protoTest(){Snd.init();await wait(150);if(!(Snd.ctx&&Snd.ctx.state==='running'))return toast('Tocá la pantalla y probá de nuevo para activar el audio.','er');PAUD.testing=true;PAUD.failed=false;await protoAudioStart();toast(PAUD.failed?'No se encontraron los archivos de sonido.':'Probando: suena el inicio y después la larga en bucle.',PAUD.failed?'er':'ok');dvRefresh()}
 function protoTestStop(){PAUD.testing=false;if(!protoT)protoAudioStop();toast('Sonido detenido.');dvRefresh()}
 const fileStatus=()=>[['ini','emergenciainicio.mp3'],['lar','emergencialarga.mp3']].map(([k,f])=>f+': '+(PAUD[k]?'✓ cargado ('+PAUD[k].duration.toFixed(1)+' s)':PAUD.err[k]?'✗ '+PAUD.err[k]:'sin verificar')).join(' · ');
-function lockSos(){newHelp({who:user.name,role:user.role,type:'Otro',pri:'Urgente',det:'Pedido de ayuda urgente durante el protocolo: '+((sites.protocolo&&sites.protocolo.title)||'emergencia')});toast('Pedido de ayuda enviado a coordinación.','ok')}
+function lockSos(){newHelp({who:user.name,role:user.role,type:'Otro',pri:'Urgente',det:'Pedido de ayuda urgente durante el protocolo: '+((sites.protocolo&&sites.protocolo.title)||'emergencia')}).then(r=>{if(r&&r.queued)toast('Sin señal: el pedido se envía solo apenas vuelva la conexión.','er');else if(r)toast('Pedido de ayuda enviado a coordinación.','ok')})}
 function lockHtml(kind,d,prev){const pr=kind==='protocolo',dev=!!user.dev&&user.role==='DEV',real=pr&&!prev,lines=(d.message||'').split('\n').map(x=>x.trim()).filter(Boolean),hr=d.at?new Date(d.at).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}):'';
  return`<div class="lockc" tabindex="-1"><div class="lbadge">${pr?'⚠ PROTOCOLO ACTIVADO':'HORARIO DE GUARDIA'}</div><h1 id="lkt">${esc(d.title||(pr?'Emergencia':GUARDIA0.title))}</h1>${pr?`<ol class="lsteps">${lines.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:`<div class="lmsg">${lines.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`}<p class="lmeta">${pr?`Activado por ${esc(d.by_name||'coordinación')}${hr?' a las '+hr:''}. Esta pantalla no se puede cerrar: solo el equipo de desarrollo puede desactivar el protocolo.`:'La pausa la activa y la levanta el equipo de desarrollo.'}</p>${pr?`<button class="btn d" onclick="event.stopPropagation();lockSos()">${ic('help')} Necesito ayuda urgente</button>`:''}
  ${real&&dev?`<div class="ldev"><p class="sm">Panel de desarrollo</p>${PAUD.failed?'<p class="sm">⚠ No se pudieron cargar los MP3 del protocolo: suena el sonido de respaldo. Revisá los archivos en GitHub.</p>':''}${lockConfirm?`<p><b>¿Desactivar el protocolo y desbloquear la página para todos?</b></p><button class="btn d" onclick="event.stopPropagation();lockOff()">Sí, desactivar protocolo</button> <button class="btn s" onclick="event.stopPropagation();lockConfirm=false;applySite()">Cancelar</button>`:`<button class="btn d" onclick="event.stopPropagation();lockConfirm=true;applySite()">Desactivar protocolo</button> <button class="btn s" onclick="event.stopPropagation();protoMute=!protoMute;applySite()">${protoMute?'Activar sonido':'Silenciar en este equipo'}</button>`}</div>`:''}
@@ -1329,6 +1329,12 @@ function pwFields(id,mc,def){return`<div class="field"><label for="${id}">Contra
 <script>
 /* ===== Novedades: historial de actualizaciones (la más nueva primero) ===== */
 const CHANGELOG=[
+ {v:'2026-12-14a',f:'14 de diciembre',t:'Revisión completa antes del inicio',it:[
+  ['📡','Pedidos de ayuda sin señal','Si no hay conexión, el pedido de ayuda ya no se pierde: queda guardado en el teléfono, aparece un cartel rojo y se envía solo apenas vuelve la señal (las urgentes hacen sonar la sirena igual).'],
+  ['🤝','Dos coordinadores a la vez','Si dos personas tocan “Tomar” en la misma alerta al mismo tiempo, una la toma y la otra ve quién la tomó. Antes la alerta podía quedar como resuelta sin que nadie la atendiera.'],
+  ['🖱️','Sin registros repetidos','Tocar dos veces seguidas “Guardar” o “Enviar” ya no duplica pedidos de ayuda, anuncios ni materiales.'],
+  ['📶','Avisos claros sin conexión','Cuando algo no se puede guardar por falta de señal, la app lo dice claro y deja la ventana abierta para volver a intentar.'],
+  ['🔒','Préstamos protegidos','Las salidas de material quedan como registro permanente: no se pueden cambiar ni reabrir desde fuera de la app.']]},
  {v:'2026-12-13h',f:'13 de diciembre',t:'Eliminar protocolos',it:[
   ['🗂️','Administrar protocolos','Desde la ventana de activar protocolo (botón “Administrar protocolos”) se pueden eliminar los que no se usen. Los que vienen con Brisa se ocultan y se pueden recuperar.']]},
  {v:'2026-12-13g',f:'13 de diciembre',t:'Alarma fuerte para cualquier protocolo',it:[
@@ -1466,6 +1472,79 @@ async function protoManage(){if(!can('activar_protocolo'))return;if(sb)await loa
  <button class="btn s sm" style="margin-top:12px" onclick="protoModal()">${ic('alert')} Ir a activar un protocolo</button>`,null)}
 {const _pm=protoModal;protoModal=async function(){await _pm();const r=document.querySelector('.modal #ppd');if(r&&!document.getElementById('ppm'))r.insertAdjacentHTML('afterend','<button id="ppm" class="btn s sm" onclick="protoManage()">Administrar protocolos</button>')}}
 {const _dv=dvSite;dvSite=function(){const s=bt('Detener prueba','protoTestStop()');return _dv().replace(s,s+bt('Administrar protocolos','protoManage()'))}}
+</script>
+<script>
+/* QA 14/12: evita que dos personas avancen la misma solicitud a la vez.
+   Usa advance_help_safe (supabase/ayudas-seguras.sql) y, si todavía no está instalada, la función de siempre. */
+{let safeOk=true;const hsBusy={};
+async function advH(h,note){
+ if(safeOk){const r=await sb.rpc('advance_help_safe',{p_id:String(h.id),p_note:note,p_expect:h.st});
+  if(!r.error)return{};const m=(r.error.message||'')+' '+(r.error.code||'');
+  if(/BRISA_CHANGED|BRISA_GONE/.test(m))return{changed:1};
+  if(/PGRST202|42883|Could not find the function|does not exist/i.test(m))safeOk=false;else return{error:r.error}}
+ const{error}=await sb.rpc('advance_help',{p_id:h.id,p_note:note});return error?{error}:{}}
+async function changedMsg(h){await loadT('helps');const n=helps.find(x=>String(x.id)===String(h.id));
+ if(!n)toast('Esta solicitud ya no existe.');else if(n.st==='Resuelta')toast('Esta solicitud ya fue resuelta'+(n.by?' ('+n.by+')':'')+'.');else toast('Ya la tomó '+(n.by||'otra persona')+'. Podés resolverla cuando termine.');go(page)}
+helpStep=async function(id){const h=helps.find(x=>String(x.id)===String(id));if(!h||!isSup()||hsBusy[id])return;
+ if(h.st==='Pendiente'){hsBusy[id]=1;try{
+   if(sb){const r=await advH(h,null);if(r.changed)return changedMsg(h);if(r.error)return toast('No se pudo tomar la solicitud.','er');await loadT('helps')}
+   else{h.st='En atención';h.by=user.name;h.tk=new Date()}
+   log('Tomó solicitud de '+h.who);Snd.play('accepted');toast('Solicitud aceptada.','ok');return go('help')}finally{setTimeout(()=>{delete hsBusy[id]},800)}}
+ modal('Resolver solicitud',`<div class="field"><label for="hn">Registro de resolución</label><textarea id="hn" rows="3" maxlength="300" placeholder="¿Qué se hizo?"></textarea></div>`,async()=>{const n=$('#hn').value.trim();if(n.length<3)return bad('hn','Registrá cómo se resolvió.');
+   if(hsBusy[id])return;hsBusy[id]=1;try{
+   if(sb){const r=await advH(h,n);if(r.changed){closeModal();return changedMsg(h)}if(r.error)return toast('No se pudo resolver la solicitud.','er');await loadT('helps')}
+   else{h.st='Resuelta';h.rs=new Date();h.note=n}
+   log('Resolvió solicitud de '+h.who);closeModal();Snd.play('resolved');toast('Solicitud resuelta.','ok');go('help')}finally{setTimeout(()=>{delete hsBusy[id]},800)}},'Marcar resuelta')}}
+</script>
+<script>
+/* QA 14/12: el botón Guardar de cualquier ventana no se puede apretar dos veces seguidas (evita registros duplicados) */
+{const _modal=modal;modal=function(title,body,save,label){
+ if(typeof save!=='function')return _modal(title,body,save,label);
+ let busy=false;const w=async function(e){if(busy)return;busy=true;const b=this instanceof HTMLElement?this:$('#msave');if(b)b.disabled=true;
+  try{return await save.call(this,e)}catch(err){console.error(err);toast('Algo salió mal. Probá de nuevo.','er')}finally{busy=false;if(b&&b.isConnected)b.disabled=false}};
+ return label===undefined?_modal(title,body,w):_modal(title,body,w,label)}}
+</script>
+<script>
+/* QA 14/12: pedidos de ayuda sin señal. Se guardan en el teléfono y se envían solos al volver la conexión. */
+{const QK=()=>'brisa-helpq-'+(user&&user.id||'x');
+ const qGet=()=>{try{return JSON.parse(localStorage.getItem(QK())||'[]')}catch(e){return[]}},qSet=a=>{try{localStorage.setItem(QK(),JSON.stringify(a))}catch(e){}};
+ const netErr=e=>!navigator.onLine||!e||e.status===0||/fetch|network|internet|Load failed|timeout|abort/i.test((e.message||'')+' '+(e.details||''));
+ let sending=false;
+ function qBar(){let b=document.getElementById('helpq');const n=user&&sb?qGet().length:0;
+  if(!n){if(b)b.remove();return}
+  if(!b){b=document.createElement('div');b.id='helpq';b.setAttribute('role','alert');document.body.append(b)}
+  b.innerHTML=`<b>📡 Sin señal</b> · ${n===1?'1 pedido de ayuda espera':n+' pedidos de ayuda esperan'} para enviarse. Se mandan solos al volver la conexión. <u>Si es urgente, avisá a viva voz o por teléfono.</u> <button class="btn sm" onclick="helpqFlush(1)">Reintentar</button>`}
+ window.helpqFlush=async function(manual){if(sending||!sb||!user)return;const q=qGet();if(!q.length)return qBar();sending=true;let ok=0;
+  try{for(const it of q){const{error}=await sb.rpc('create_help',{p_type:it.o.type,p_pri:it.o.pri,p_det:it.o.det+(Date.now()-it.at>60000?' (enviado sin señal a las '+new Date(it.at).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})+')':''),p_who:null});
+    if(error){if(netErr(error))break;console.error(error)}
+    qSet(qGet().filter(x=>x.k!==it.k));if(!error)ok++}}
+  finally{sending=false}
+  if(ok){await loadT('helps');refresh();Snd.play('help');toast(ok===1?'Se envió tu pedido de ayuda que estaba sin señal.':'Se enviaron '+ok+' pedidos de ayuda que estaban sin señal.','ok')}
+  else if(manual&&qGet().length)toast('Todavía no hay conexión.','er');qBar()};
+ const _nh=newHelp;
+ newHelp=async function(o){if(!sb)return _nh(o);
+  if(!navigator.onLine){return queue(o)}
+  let res,err=null;const _t=toast;let lastErr='';
+  // se ejecuta la función original, pero si falla por la red se guarda en vez de perderse
+  toast=(m,k)=>{if(m==='No se pudo enviar la solicitud.'){lastErr=m;return}_t(m,k)};
+  try{res=await _nh(o)}finally{toast=_t}
+  if(res)return res;
+  if(lastErr){if(!navigator.onLine||!(await reach()))return queue(o);_t('No se pudo enviar la solicitud. Probá de nuevo.','er');return null}
+  return res};
+ async function reach(){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),4000);await fetch(SB.url+'/auth/v1/health',{signal:c.signal,headers:{apikey:SB.key}});clearTimeout(t);return true}catch(e){return false}}
+ function queue(o){const a=qGet();a.push({k:Date.now()+'-'+Math.random().toString(36).slice(2,7),at:Date.now(),o:{type:o.type,pri:o.pri,det:o.det}});qSet(a);qBar();Snd.play('error');return{queued:true}}
+ addEventListener('online',()=>setTimeout(()=>helpqFlush(),1500));
+ setInterval(()=>{if(qGet().length&&navigator.onLine)helpqFlush()},8000);
+ setInterval(qBar,3000);}
+</script>
+<style>#helpq{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:9998;max-width:min(560px,94vw);background:#7f1d1d;color:#fff;padding:10px 14px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:13.5px;line-height:1.4}#helpq .btn{margin-left:6px;background:#fff;color:#7f1d1d}</style>
+<script>
+/* QA 14/12: si algo no se guarda por falta de señal, el aviso lo dice claro */
+{const _b=bad;bad=function(id,msg){if(!navigator.onLine||/Failed to fetch|NetworkError|Load failed/i.test(String(msg)))msg='Sin conexión: no se guardó. Revisá la señal y probá de nuevo.';return _b(id,msg)}}
+{const _t=toast;let last=0;toast=function(m,k){
+ if(k==='er'&&(!navigator.onLine||/Failed to fetch|NetworkError|Load failed|network/i.test(String(m)))&&!/Sin señal/.test(String(m))){
+  if(Date.now()-last<1500)return;last=Date.now();return _t('Sin conexión: no se guardó. Revisá la señal y probá de nuevo.','er')}
+ return _t(m,k)}}
 </script>
 </body>
 </html>

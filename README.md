@@ -8,6 +8,8 @@ App web para el personal de la escuela de verano: alertas, materiales, asistenci
 - `supabase/`: scripts para correr una vez en el SQL Editor de Supabase.
   - `cronogramas.sql`: carga los cronogramas de cada grupo.
   - `eliminar-usuarios.sql`: habilita eliminar cuentas (la de Genadev queda protegida).
+  - `ayudas-seguras.sql`: evita que dos personas que tocan "Tomar" a la vez dejen la alerta como resuelta.
+  - `prestamos-proteccion.sql`: las salidas de material quedan como registro permanente (no se pueden alterar ni reabrir).
 
 ## Falta subir
 - `supabase.js` (librería de Supabase, v2.75.1)
