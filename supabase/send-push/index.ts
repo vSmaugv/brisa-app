@@ -41,6 +41,17 @@ Deno.serve(async (req) => {
     const { data: g } = await db.from("site_alerts").select("active").eq("kind", "guardia").maybeSingle();
     if (g?.active) roles = ["DEV"];
     msg = { title: "⚠ PROTOCOLO ACTIVADO", body: `${s.title ?? "Emergencia"} — abrí Brisa ahora.`, tag: "protocolo", urgent: true };
+  } else if (body.type === "ping") {
+    // Llamado desde el Laboratorio DEV: "mirá la app"
+    const { data: pg } = await db.from("pings").select("*").eq("id", body.id).maybeSingle();
+    if (!pg) return Response.json({ sent: 0, motivo: "sin llamado" });
+    roles = (pg.roles ?? []).filter((r: string) => typeof r === "string");
+    if (!roles.length) return Response.json({ sent: 0, motivo: "sin destinatarios" });
+    msg = {
+      title: "📣 Coordinación te llama",
+      body: pg.message ? `${pg.message} — abrí Brisa ahora.` : "Abrí Brisa ahora, hay algo para mirar.",
+      tag: `llamado-${pg.id}`, urgent: true,
+    };
   } else if (body.type === "guardia") {
     // Empieza o termina el horario de guardia: se avisa al personal (los desarrolladores ya lo saben)
     const { data: g } = await db.from("site_alerts").select("*").eq("kind", "guardia").maybeSingle();

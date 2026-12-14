@@ -1329,6 +1329,9 @@ function pwFields(id,mc,def){return`<div class="field"><label for="${id}">Contra
 <script>
 /* ===== Novedades: historial de actualizaciones (la más nueva primero) ===== */
 const CHANGELOG=[
+ {v:'2026-12-14c',f:'14 de diciembre',t:'Llamar a los profes',it:[
+  ['📣','Hacé sonar los teléfonos','Desde el Laboratorio DEV › Conectados, un botón hace sonar el teléfono de los profes para que miren la app. Si la tienen abierta o en segundo plano aparece una pantalla con sonido hasta que tocan “Ya la miré”; si está cerrada, les llega una notificación.'],
+  ['✅','Quién ya miró','Después de llamar, ves en vivo quién ya tocó “Ya la miré” y a quién le falta.']]},
  {v:'2026-12-14b',f:'14 de diciembre',t:'Quién está conectado',it:[
   ['🟢','Laboratorio › Conectados','Nueva pestaña en el Laboratorio DEV: muestra en vivo quién está conectado, si está usando la app o la tiene en segundo plano, desde qué hora, en qué dispositivo y en qué pantalla está. Para quienes se desconectaron, muestra la última vez.']]},
  {v:'2026-12-14a',f:'14 de diciembre',t:'Revisión completa antes del inicio',it:[
@@ -1550,7 +1553,7 @@ helpStep=async function(id){const h=helps.find(x=>String(x.id)===String(id));if(
 </script>
 <script>
 /* 14/12: Laboratorio DEV › Conectados (presencia en tiempo real, sin tocar la base) */
-{let pch=null,pUid=null,pSent='',pBad=0,onl={},seen={},team=null,oFil='all';
+(()=>{let pch=null,pUid=null,pSent='',pBad=0,onl={},seen={},team=null,oFil='all';
  const SK='brisa-online-seen';try{seen=JSON.parse(localStorage.getItem(SK)||'{}')}catch(e){}
  const saveSeen=()=>{try{localStorage.setItem(SK,JSON.stringify(seen))}catch(e){}};
  const sinceK=id=>'brisa-since-'+id;
@@ -1575,7 +1578,7 @@ helpStep=async function(id){const h=helps.find(x=>String(x.id)===String(id));if(
  const hm=ms=>{const m=Math.max(0,Math.round((Date.now()-ms)/60000));if(m<1)return'recién';if(m<60)return m+' min';const h=Math.floor(m/60);if(h<24)return h+' h '+(m%60?m%60+' min':'');const d=Math.floor(h/24);return d+(d===1?' día':' días')};
  const ag=ms=>{const t=hm(ms);return t==='recién'?'recién':'hace '+t},hr=ms=>new Date(ms).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});
  const PGN={home:'Inicio',dashboard:'Panel',help:'Alertas',inventory:'Materiales',schedule:'Cronogramas',attendance:'Asistencia',activities:'Actividades',news:'Anuncios',users:'Equipo',reports:'Reportes',feedback:'Reportes',notifications:'Notificaciones',novedades:'Novedades',settings:'Ajustes',dev:'Laboratorio'};
- async function loadTeam(){try{const{data}=await sb.from('profiles').select('id,username,name,role,active').order('name');team=(data||[]).filter(x=>x.active!==false)}catch(e){team=[]}if(page==='dev'&&devTab==='online')onlRender()}
+ async function loadTeam(){try{const{data}=await sb.from('profiles').select('id,username,name,role,active').order('name');team=(data||[]).filter(x=>x.active!==false);window.onlTeam=team}catch(e){team=[]}if(page==='dev'&&devTab==='online')onlRender()}
  window.onlFil=f=>{oFil=f;onlRender()};
  window.onlRender=function(){const el=$('#onl');if(!el)return;
   const prof=r=>r==='PROFESOR'||r==='MONITOR';
@@ -1601,10 +1604,80 @@ helpStep=async function(id){const h=helps.find(x=>String(x.id)===String(id));if(
   out(head('Laboratorio DEV','Probá cada parte del sistema desde acá.','<span class="pill r">Solo DEV</span>')+`<div class="bar" role="tablist">${DT.map(([k,l])=>`<button class="btn ${devTab===k?'':'s'} sm" role="tab" aria-selected="${devTab===k}" onclick="devTab='${k}';devPg()">${l}</button>`).join('')}</div><div class="g two">${dvOnline()}</div>`);
   onlRender();if(!team&&sb)loadTeam()};
  setInterval(()=>{if(page==='dev'&&devTab==='online'&&document.visibilityState==='visible')onlRender()},30000);
- setInterval(()=>{if(sb&&page==='dev'&&devTab==='online')loadTeam()},120000);}
+ setInterval(()=>{if(sb&&page==='dev'&&devTab==='online')loadTeam()},120000);})();
 </script>
 <style>.onm{display:flex;flex-direction:column;gap:2px}.onr{display:flex;gap:10px;align-items:flex-start;padding:9px 2px;border-bottom:1px solid color-mix(in srgb,currentColor 10%,transparent)}.onr .ondot{margin-top:5px;flex:none}.ondot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#cbd5e1}.ondot.g{background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.2)}.ondot.y{background:#eab308}
 .onk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.onk>div{background:color-mix(in srgb,var(--pri,#0ea5e9) 8%,transparent);border-radius:12px;padding:10px;text-align:center}.onk b{display:block;font-size:22px}.onk span{font-size:12px;opacity:.75}
 @media(max-width:760px){.onk{grid-template-columns:repeat(2,1fr)}}</style>
+<script>
+/* 14/12: Llamar a los profes (Laboratorio DEV › Conectados). Necesita supabase/llamar-profes.sql */
+(()=>{const PR=[['prof','Profes y monitores',['PROFESOR','MONITOR']],['solo','Solo profes',['PROFESOR']],['staff','Todo el personal',['COORD_GENERAL','COORD_ESCUELA','PROFESOR','MONITOR','MEDICO','GUARDAVIDAS','ENCARGADO_MATERIAL']]];
+ let pc=null,pcUid=null,pcBad=0,cur=null,snT=null,vbT=null,stopT=null,last=null,lastAcks=[],pTo='prof',ttl0=document.title,ttlT=null,shown={};
+ const hr=d=>new Date(d).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});
+ const mine=r=>r&&Array.isArray(r.roles)&&user&&r.roles.includes(user.role)&&String(r.by_id)!==String(uid);
+ function burst(){try{if(!Snd.ctx&&Snd.init)Snd.init();const c=Snd.ctx;if(!c)return;if(c.state!=='running')c.resume().catch(()=>{});let t=c.currentTime+.05;
+  for(let r=0;r<3;r++){qTone('square',880,880,t,.16,.5);qTone('square',1319,1319,t+.19,.16,.5);qTone('square',1760,1760,t+.38,.34,.55);qTone('triangle',440,440,t,.72,.3);t+=1.05}}catch(e){}}
+ function soundOn(){soundOff();burst();snT=setInterval(burst,4200);
+  try{navigator.vibrate&&navigator.vibrate([700,200,700,200,700])}catch(e){}vbT=setInterval(()=>{try{navigator.vibrate&&navigator.vibrate([700,200,700,200,700])}catch(e){}},4200);
+  let f=0;ttlT=setInterval(()=>{document.title=(f=!f)?'📣 ¡Mirá Brisa!':ttl0},1000);
+  stopT=setTimeout(soundOff,5*60000)}
+ function soundOff(){clearInterval(snT);clearInterval(vbT);clearInterval(ttlT);clearTimeout(stopT);snT=vbT=ttlT=stopT=null;document.title=ttl0;try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}}
+ window.pingShow=function(r,test){if(!r||shown[r.id]&&!test)return;shown[r.id]=1;cur=r;
+  let o=document.getElementById('pingov');if(!o){o=document.createElement('div');o.id='pingov';o.setAttribute('role','alertdialog');o.setAttribute('aria-modal','true');document.body.append(o)}
+  o.innerHTML=`<div class="pgc"><div class="pgi">📣</div><h2>Coordinación te llama</h2><p class="pgm">${r.message?esc(r.message):'Mirá la app Brisa ahora.'}</p><p class="pgw">${esc(r.by_name||'Coordinación')} · ${hr(r.created_at||Date.now())}${test?' · <b>PRUEBA</b>':''}</p><button class="btn" id="pgok" onclick="pingAck()">👍 Ya la miré</button></div>`;
+  o.style.display='grid';soundOn();setTimeout(()=>{const b=document.getElementById('pgok');b&&b.focus()},50);
+  if(document.visibilityState!=='visible'&&typeof sysNotify==='function')sysNotify('📣 Coordinación te llama',r.message||'Abrí Brisa ahora.','llamado-'+r.id,true)};
+ window.pingAck=async function(){const r=cur;cur=null;soundOff();const o=document.getElementById('pingov');if(o)o.style.display='none';
+  if(!r||r.test||!sb||String(r.id).startsWith('test'))return;
+  try{const{error}=await sb.rpc('ack_ping',{p_id:r.id});if(error)throw error;toast('Avisaste que ya miraste la app.','ok')}catch(e){toast('No se pudo avisar que la miraste. Igual ya podés usar la app.','er')}};
+ async function catchUp(){if(!sb||!uid||!user)return;try{
+  const{data,error}=await sb.from('pings').select('*').gt('created_at',new Date(Date.now()-15*60000).toISOString()).order('created_at',{ascending:false}).limit(5);if(error||!data)return;
+  const mineL=data.filter(mine);if(!mineL.length)return;
+  const{data:ak}=await sb.from('ping_acks').select('ping_id').eq('user_id',uid).in('ping_id',mineL.map(x=>x.id));
+  const done=new Set((ak||[]).map(x=>String(x.ping_id)));const p=mineL.find(x=>!done.has(String(x.id)));if(p&&!cur)pingShow(p)}catch(e){}}
+ async function loadLast(){if(!sb)return;try{const{data}=await sb.from('pings').select('*').order('created_at',{ascending:false}).limit(1);last=data&&data[0]||null;
+  if(last){const{data:a}=await sb.from('ping_acks').select('*').eq('ping_id',last.id).order('at');lastAcks=a||[]}else lastAcks=[]}catch(e){}if(page==='dev'&&devTab==='online')callRender()}
+ function onIns(p){const t=p.table,n=p.new||{};
+  if(t==='pings'){if(mine(n)&&!cur)pingShow(n);if(isDev()){last=n;lastAcks=[];if(page==='dev'&&devTab==='online')callRender()}}
+  if(t==='ping_acks'&&last&&String(n.ping_id)===String(last.id)&&!lastAcks.some(a=>String(a.user_id)===String(n.user_id))){lastAcks.push(n);if(page==='dev'&&devTab==='online')callRender()}}
+ function pingChanStart(){pcUid=uid;pcBad=0;pc=sb.channel('llamados-'+Date.now()).on('postgres_changes',{event:'INSERT',schema:'public',table:'pings'},onIns).on('postgres_changes',{event:'INSERT',schema:'public',table:'ping_acks'},onIns).subscribe();catchUp();if(isDev())loadLast()}
+ function pingChanStop(){if(!pc)return;const c=pc;pc=null;sb.removeChannel(c).catch(()=>{})}
+ setInterval(()=>{const on=sb&&typeof uid!=='undefined'&&uid&&user&&!$('#app').classList.contains('hidden');
+  if(!on){if(pc)pingChanStop();if(cur){cur=null;soundOff();const o=document.getElementById('pingov');if(o)o.style.display='none'}return}
+  if(!pc||pcUid!==uid){pingChanStop();pingChanStart();return}
+  if(pc.state!=='joined'&&pc.state!=='joining'){if(++pcBad>2){pingChanStop();pingChanStart()}}else pcBad=0},4000);
+ addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(catchUp,800)});
+ window.callTo=k=>{pTo=k;callRender()};
+ window.callSend=async function(){const g=PR.find(x=>x[0]===pTo),m=(($('#pgmsg')||{}).value||'').trim();
+  if(!sb)return toast('Solo funciona con la app conectada.','er');
+  const n=(window.onlTeam||[]).filter(t=>g[2].includes(t.role)).length;
+  if(!confirm(`¿Hacer sonar el teléfono de ${g[1].toLowerCase()}${n?' ('+n+' personas)':''}?`))return;
+  const b=$('#pgsend');if(b)b.disabled=true;
+  try{const{error}=await sb.rpc('send_ping',{p_roles:g[2],p_msg:m||null});
+   if(error){const msg=error.message||'';if(/send_ping|PGRST202|does not exist|Could not find/i.test(msg+' '+error.code))toast('Falta ejecutar supabase/llamar-profes.sql en Supabase.','er');else toast(msg||'No se pudo llamar.','er');return}
+   toast('📣 Llamado enviado a '+g[1].toLowerCase()+'.','ok');log('Llamó a '+g[1].toLowerCase()+(m?': '+m:''));setTimeout(loadLast,700)}
+  finally{setTimeout(()=>{const b=$('#pgsend');if(b)b.disabled=false},3000)}};
+ window.callTest=()=>pingShow({id:'test-'+Date.now(),message:(($('#pgmsg')||{}).value||'').trim(),by_name:user.name,created_at:Date.now(),test:1},true);
+ window.callRender=function(){const el=$('#pgl');if(!el)return;if(!last){el.innerHTML='<p class="muted sm">Todavía no se hizo ningún llamado.</p>';return}
+  const team=window.onlTeam||[],dest=team.filter(t=>(last.roles||[]).includes(t.role)),ok=new Set(lastAcks.map(a=>String(a.user_id))),pend=dest.filter(t=>!ok.has(String(t.id)));
+  el.innerHTML=`<p class="sm"><b>Último llamado:</b> ${hr(last.created_at)} por ${esc(last.by_name||'—')}${last.message?' · “'+esc(last.message)+'”':''}</p>
+   <p style="margin:6px 0"><b style="font-size:20px">${lastAcks.length}${dest.length?'/'+dest.length:''}</b> <span class="muted">ya miraron la app</span></p>
+   ${lastAcks.length?`<p class="sm">✅ ${lastAcks.map(a=>esc(a.name||'—')+' <span class="muted">('+hr(a.at)+')</span>').join(', ')}</p>`:''}
+   ${pend.length?`<p class="sm">⏳ Falta: ${pend.map(t=>esc(t.name)).join(', ')}</p>`:''}`};
+ const _do=window.dvOnline;window.dvOnline=()=>_do()+`<div style="grid-column:1/-1">${dsec('📣 Llamar a los profes',`<p class="muted sm">Hace sonar el teléfono para que miren la app. Si la tienen abierta o en segundo plano, suena fuerte y aparece una pantalla hasta que tocan “Ya la miré”. Si la app está cerrada, les llega una notificación con el sonido normal del teléfono (si el celular está en silencio, solo vibra). Solo les llega a quienes activaron las notificaciones.</p>
+  <div class="bar" style="margin:8px 0">${PR.map(([k,l])=>`<button class="btn ${pTo===k?'':'s'} sm" onclick="callTo('${k}')">${l}</button>`).join('')}</div>
+  <div class="field"><label for="pgmsg">Mensaje (opcional)</label><input id="pgmsg" maxlength="160" placeholder="Ej.: Miren el anuncio nuevo"></div>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="pgsend" style="background:#dc2626" onclick="callSend()">📣 Hacer sonar los teléfonos</button><button class="btn s" onclick="callTest()">Probar en este dispositivo</button></div>
+  <div id="pgl" style="margin-top:12px"></div>`)}</div>`;
+ const _dp=devPg;devPg=function(){const r=_dp();if(devTab==='online'){callRender();if(!last&&sb)loadLast()}return r};
+ const _or=window.onlRender;window.onlRender=function(){_or();if(last)callRender()};})();
+</script>
+<style>#pingov{position:fixed;inset:0;z-index:100000;display:none;place-items:center;padding:20px;background:rgba(127,29,29,.92);animation:pgbg 1.1s infinite alternate}
+@keyframes pgbg{to{background:rgba(220,38,38,.95)}}
+#pingov .pgc{background:#fff;color:#111;border-radius:22px;padding:26px 22px;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+#pingov .pgi{font-size:58px;animation:pgsh .5s infinite alternate}@keyframes pgsh{from{transform:rotate(-12deg) scale(1)}to{transform:rotate(12deg) scale(1.12)}}
+#pingov h2{margin:6px 0 8px;font-size:24px}#pingov .pgm{font-size:18px;margin:0 0 8px}#pingov .pgw{color:#666;font-size:13px;margin:0 0 18px}
+#pingov .btn{width:100%;justify-content:center;font-size:18px;padding:14px;background:#16a34a;color:#fff}
+@media(prefers-reduced-motion:reduce){#pingov,#pingov .pgi{animation:none}}</style>
 </body>
 </html>
