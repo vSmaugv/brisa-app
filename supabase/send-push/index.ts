@@ -21,6 +21,7 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { /* cuerpo vacío */ }
 
   let roles: string[] | null = null;
+  let onlyUser: string | null = null;
   let msg: Record<string, unknown> | null = null;
 
   if (body.type === "help") {
@@ -45,13 +46,15 @@ Deno.serve(async (req) => {
     // Llamado desde el Laboratorio DEV: "mirá la app"
     const { data: pg } = await db.from("pings").select("*").eq("id", body.id).maybeSingle();
     if (!pg) return Response.json({ sent: 0, motivo: "sin llamado" });
-    roles = (pg.roles ?? []).filter((r: string) => typeof r === "string");
-    if (!roles.length) return Response.json({ sent: 0, motivo: "sin destinatarios" });
-    msg = {
-      title: "📣 Coordinación te llama",
-      body: pg.message ? `${pg.message} — abrí Brisa ahora.` : "Abrí Brisa ahora, hay algo para mirar.",
-      tag: `llamado-${pg.id}`, urgent: true,
-    };
+    const one = !!pg.to_user; // a una sola persona: todo en singular
+    if (one) onlyUser = String(pg.to_user);
+    else {
+      roles = (pg.roles ?? []).filter((r: string) => typeof r === "string");
+      if (!roles.length) return Response.json({ sent: 0, motivo: "sin destinatarios" });
+    }
+    msg = one
+      ? { title: "📣 Coordinación te llama", body: pg.message ? `${pg.message} — abrí Brisa ahora.` : "Abrí Brisa ahora, tenés algo para mirar.", tag: `llamado-${pg.id}`, urgent: true }
+      : { title: "📣 Coordinación los llama", body: pg.message ? `${pg.message} — abran Brisa ahora.` : "Abran Brisa ahora, tienen algo para mirar.", tag: `llamado-${pg.id}`, urgent: true };
   } else if (body.type === "guardia") {
     // Empieza o termina el horario de guardia: se avisa al personal (los desarrolladores ya lo saben)
     const { data: g } = await db.from("site_alerts").select("*").eq("kind", "guardia").maybeSingle();
@@ -65,6 +68,7 @@ Deno.serve(async (req) => {
 
   let q = db.from("push_subs").select("endpoint,p256dh,auth,user_id,role");
   if (roles) q = q.in("role", roles);
+  if (onlyUser) q = q.eq("user_id", onlyUser);
   const { data: subs, error } = await q;
   if (error) return new Response(error.message, { status: 500 });
 

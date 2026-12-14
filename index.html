@@ -1329,6 +1329,9 @@ function pwFields(id,mc,def){return`<div class="field"><label for="${id}">Contra
 <script>
 /* ===== Novedades: historial de actualizaciones (la más nueva primero) ===== */
 const CHANGELOG=[
+  {v:'2026-12-14d',f:'14 de diciembre',t:'Llamar a una sola persona',it:[
+  ['👤','Llamado individual','En Laboratorio DEV › Conectados › Llamar a los profes ahora podés elegir “Una persona” y hacer sonar solo su teléfono.'],
+  ['💬','En singular o en plural','Si el llamado es para una sola persona, todo le habla en singular (“Coordinación te llama · Mirá la app”); si es para un grupo, en plural (“Coordinación los llama · Miren la app”).']]},
  {v:'2026-12-14c',f:'14 de diciembre',t:'Llamar a los profes',it:[
   ['📣','Hacé sonar los teléfonos','Desde el Laboratorio DEV › Conectados, un botón hace sonar el teléfono de los profes para que miren la app. Si la tienen abierta o en segundo plano aparece una pantalla con sonido hasta que tocan “Ya la miré”; si está cerrada, les llega una notificación.'],
   ['✅','Quién ya miró','Después de llamar, ves en vivo quién ya tocó “Ya la miré” y a quién le falta.']]},
@@ -1612,9 +1615,9 @@ helpStep=async function(id){const h=helps.find(x=>String(x.id)===String(id));if(
 <script>
 /* 14/12: Llamar a los profes (Laboratorio DEV › Conectados). Necesita supabase/llamar-profes.sql */
 (()=>{const PR=[['prof','Profes y monitores',['PROFESOR','MONITOR']],['solo','Solo profes',['PROFESOR']],['staff','Todo el personal',['COORD_GENERAL','COORD_ESCUELA','PROFESOR','MONITOR','MEDICO','GUARDAVIDAS','ENCARGADO_MATERIAL']]];
- let pc=null,pcUid=null,pcBad=0,cur=null,snT=null,vbT=null,stopT=null,last=null,lastAcks=[],pTo='prof',ttl0=document.title,ttlT=null,shown={};
+ let pc=null,pcUid=null,pcBad=0,cur=null,snT=null,vbT=null,stopT=null,last=null,lastAcks=[],pTo='prof',pOne='',ttl0=document.title,ttlT=null,shown={};
  const hr=d=>new Date(d).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});
- const mine=r=>r&&Array.isArray(r.roles)&&user&&r.roles.includes(user.role)&&String(r.by_id)!==String(uid);
+ const mine=r=>r&&user&&String(r.by_id)!==String(uid)&&(r.to_user?String(r.to_user)===String(uid):Array.isArray(r.roles)&&r.roles.includes(user.role));
  function burst(){try{if(!Snd.ctx&&Snd.init)Snd.init();const c=Snd.ctx;if(!c)return;if(c.state!=='running')c.resume().catch(()=>{});let t=c.currentTime+.05;
   for(let r=0;r<3;r++){qTone('square',880,880,t,.16,.5);qTone('square',1319,1319,t+.19,.16,.5);qTone('square',1760,1760,t+.38,.34,.55);qTone('triangle',440,440,t,.72,.3);t+=1.05}}catch(e){}}
  function soundOn(){soundOff();burst();snT=setInterval(burst,4200);
@@ -1624,9 +1627,9 @@ helpStep=async function(id){const h=helps.find(x=>String(x.id)===String(id));if(
  function soundOff(){clearInterval(snT);clearInterval(vbT);clearInterval(ttlT);clearTimeout(stopT);snT=vbT=ttlT=stopT=null;document.title=ttl0;try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}}
  window.pingShow=function(r,test){if(!r||shown[r.id]&&!test)return;shown[r.id]=1;cur=r;
   let o=document.getElementById('pingov');if(!o){o=document.createElement('div');o.id='pingov';o.setAttribute('role','alertdialog');o.setAttribute('aria-modal','true');document.body.append(o)}
-  o.innerHTML=`<div class="pgc"><div class="pgi">📣</div><h2>Coordinación te llama</h2><p class="pgm">${r.message?esc(r.message):'Mirá la app Brisa ahora.'}</p><p class="pgw">${esc(r.by_name||'Coordinación')} · ${hr(r.created_at||Date.now())}${test?' · <b>PRUEBA</b>':''}</p><button class="btn" id="pgok" onclick="pingAck()">👍 Ya la miré</button></div>`;
+  o.innerHTML=`<div class="pgc"><div class="pgi">📣</div><h2>${r.to_user?'Coordinación te llama':'Coordinación los llama'}</h2><p class="pgm">${r.message?esc(r.message):(r.to_user?'Mirá la app Brisa ahora.':'Miren la app Brisa ahora.')}</p><p class="pgw">${esc(r.by_name||'Coordinación')} · ${hr(r.created_at||Date.now())}${test?' · <b>PRUEBA</b>':''}</p><button class="btn" id="pgok" onclick="pingAck()">👍 Ya la miré</button></div>`;
   o.style.display='grid';soundOn();setTimeout(()=>{const b=document.getElementById('pgok');b&&b.focus()},50);
-  if(document.visibilityState!=='visible'&&typeof sysNotify==='function')sysNotify('📣 Coordinación te llama',r.message||'Abrí Brisa ahora.','llamado-'+r.id,true)};
+  if(document.visibilityState!=='visible'&&typeof sysNotify==='function')sysNotify(r.to_user?'📣 Coordinación te llama':'📣 Coordinación los llama',r.message||(r.to_user?'Abrí Brisa ahora.':'Abran Brisa ahora.'),'llamado-'+r.id,true)};
  window.pingAck=async function(){const r=cur;cur=null;soundOff();const o=document.getElementById('pingov');if(o)o.style.display='none';
   if(!r||r.test||!sb||String(r.id).startsWith('test'))return;
   try{const{error}=await sb.rpc('ack_ping',{p_id:r.id});if(error)throw error;toast('Avisaste que ya miraste la app.','ok')}catch(e){toast('No se pudo avisar que la miraste. Igual ya podés usar la app.','er')}};
@@ -1647,30 +1650,38 @@ helpStep=async function(id){const h=helps.find(x=>String(x.id)===String(id));if(
   if(!pc||pcUid!==uid){pingChanStop();pingChanStart();return}
   if(pc.state!=='joined'&&pc.state!=='joining'){if(++pcBad>2){pingChanStop();pingChanStart()}}else pcBad=0},4000);
  addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(catchUp,800)});
- window.callTo=k=>{pTo=k;callRender()};
- window.callSend=async function(){const g=PR.find(x=>x[0]===pTo),m=(($('#pgmsg')||{}).value||'').trim();
+ window.callTo=k=>{pTo=k;if(page==='dev'&&devTab==='online')devPg()};window.callOne=v=>{pOne=v;callForm()};
+ window.callSend=async function(){const one=pTo==='one',g=PR.find(x=>x[0]===pTo),GN={prof:'los profes y monitores',solo:'los profes',staff:'todo el personal'}[pTo],m=(($('#pgmsg')||{}).value||'').trim();
   if(!sb)return toast('Solo funciona con la app conectada.','er');
-  const n=(window.onlTeam||[]).filter(t=>g[2].includes(t.role)).length;
-  if(!confirm(`¿Hacer sonar el teléfono de ${g[1].toLowerCase()}${n?' ('+n+' personas)':''}?`))return;
+  const who=one&&(window.onlTeam||[]).find(t=>String(t.id)===String(pOne));
+  if(one&&!who)return toast('Elegí a quién llamar.','er');
+  const n=one?1:(window.onlTeam||[]).filter(t=>g[2].includes(t.role)).length;
+  if(!confirm(one?`¿Hacer sonar el teléfono de ${who.name}?`:`¿Hacer sonar los teléfonos de ${GN}${n?' ('+n+(n===1?' persona':' personas')+')':''}?`))return;
   const b=$('#pgsend');if(b)b.disabled=true;
-  try{const{error}=await sb.rpc('send_ping',{p_roles:g[2],p_msg:m||null});
-   if(error){const msg=error.message||'';if(/send_ping|PGRST202|does not exist|Could not find/i.test(msg+' '+error.code))toast('Falta ejecutar supabase/llamar-profes.sql en Supabase.','er');else toast(msg||'No se pudo llamar.','er');return}
-   toast('📣 Llamado enviado a '+g[1].toLowerCase()+'.','ok');log('Llamó a '+g[1].toLowerCase()+(m?': '+m:''));setTimeout(loadLast,700)}
+  try{const{error}=one?await sb.rpc('send_ping_to',{p_user:who.id,p_msg:m||null}):await sb.rpc('send_ping',{p_roles:g[2],p_msg:m||null});
+   if(error){const msg=error.message||'';if(/send_ping|PGRST202|does not exist|Could not find/i.test(msg+' '+error.code))toast(one?'Para llamar a una sola persona, volvé a ejecutar supabase/llamar-profes.sql en Supabase.':'Falta ejecutar supabase/llamar-profes.sql en Supabase.','er');else toast(msg||'No se pudo llamar.','er');return}
+   const dn=one?who.name:GN;toast('📣 Llamado enviado a '+dn+'.','ok');log('Llamó a '+dn+(m?': '+m:''));setTimeout(loadLast,700)}
   finally{setTimeout(()=>{const b=$('#pgsend');if(b)b.disabled=false},3000)}};
- window.callTest=()=>pingShow({id:'test-'+Date.now(),message:(($('#pgmsg')||{}).value||'').trim(),by_name:user.name,created_at:Date.now(),test:1},true);
+ window.callTest=()=>pingShow({id:'test-'+Date.now(),message:(($('#pgmsg')||{}).value||'').trim(),by_name:user.name,created_at:Date.now(),test:1,to_user:pTo==='one'?(pOne||'x'):null},true);
+ window.callForm=function(){const el=$('#pgform');if(!el)return;const one=pTo==='one',m=(($('#pgmsg')||{}).value||''),team=(window.onlTeam||[]).filter(t=>String(t.id)!==String(uid)).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  el.innerHTML=(one?`<div class="field"><label for="pgwho">¿A quién?</label><select id="pgwho" onchange="callOne(this.value)"><option value="">Elegí una persona…</option>${team.map(t=>`<option value="${esc(String(t.id))}" ${String(t.id)===String(pOne)?'selected':''}>${esc(t.name||t.username||'—')} · ${esc(ROLES[t.role]||t.role||'')}</option>`).join('')}</select></div>`:'')+`<div class="field"><label for="pgmsg">Mensaje (opcional)</label><input id="pgmsg" maxlength="160" placeholder="${one?'Ej.: Mirá el anuncio nuevo':'Ej.: Miren el anuncio nuevo'}"></div>`;
+  $('#pgmsg').value=m;const w=one&&team.find(t=>String(t.id)===String(pOne)),b=$('#pgsend');if(b)b.textContent=one?(w?'📣 Hacer sonar el teléfono de '+(w.name||'').split(' ')[0]:'📣 Hacer sonar su teléfono'):'📣 Hacer sonar los teléfonos'};
  window.callRender=function(){const el=$('#pgl');if(!el)return;if(!last){el.innerHTML='<p class="muted sm">Todavía no se hizo ningún llamado.</p>';return}
-  const team=window.onlTeam||[],dest=team.filter(t=>(last.roles||[]).includes(t.role)),ok=new Set(lastAcks.map(a=>String(a.user_id))),pend=dest.filter(t=>!ok.has(String(t.id)));
+  const team=window.onlTeam||[],ok=new Set(lastAcks.map(a=>String(a.user_id)));
+  if(last.to_user){const si=ok.has(String(last.to_user)),a=lastAcks.find(x=>String(x.user_id)===String(last.to_user));
+   el.innerHTML=`<p class="sm"><b>Último llamado:</b> ${hr(last.created_at)} por ${esc(last.by_name||'—')} a <b>${esc(last.to_name||'—')}</b>${last.message?' · “'+esc(last.message)+'”':''}</p><p style="margin:6px 0">${si?`✅ <b>${esc(last.to_name||'')}</b> ya miró la app <span class="muted">(${hr(a.at)})</span>`:`⏳ <b>${esc(last.to_name||'')}</b> todavía no miró la app`}</p>`;return}
+  const dest=team.filter(t=>(last.roles||[]).includes(t.role)),pend=dest.filter(t=>!ok.has(String(t.id))),k=lastAcks.length;
   el.innerHTML=`<p class="sm"><b>Último llamado:</b> ${hr(last.created_at)} por ${esc(last.by_name||'—')}${last.message?' · “'+esc(last.message)+'”':''}</p>
-   <p style="margin:6px 0"><b style="font-size:20px">${lastAcks.length}${dest.length?'/'+dest.length:''}</b> <span class="muted">ya miraron la app</span></p>
+   <p style="margin:6px 0"><b style="font-size:20px">${k}${dest.length?'/'+dest.length:''}</b> <span class="muted">${k===1?'ya miró la app':'ya miraron la app'}</span></p>
    ${lastAcks.length?`<p class="sm">✅ ${lastAcks.map(a=>esc(a.name||'—')+' <span class="muted">('+hr(a.at)+')</span>').join(', ')}</p>`:''}
-   ${pend.length?`<p class="sm">⏳ Falta: ${pend.map(t=>esc(t.name)).join(', ')}</p>`:''}`};
- const _do=window.dvOnline;window.dvOnline=()=>_do()+`<div style="grid-column:1/-1">${dsec('📣 Llamar a los profes',`<p class="muted sm">Hace sonar el teléfono para que miren la app. Si la tienen abierta o en segundo plano, suena fuerte y aparece una pantalla hasta que tocan “Ya la miré”. Si la app está cerrada, les llega una notificación con el sonido normal del teléfono (si el celular está en silencio, solo vibra). Solo les llega a quienes activaron las notificaciones.</p>
-  <div class="bar" style="margin:8px 0">${PR.map(([k,l])=>`<button class="btn ${pTo===k?'':'s'} sm" onclick="callTo('${k}')">${l}</button>`).join('')}</div>
-  <div class="field"><label for="pgmsg">Mensaje (opcional)</label><input id="pgmsg" maxlength="160" placeholder="Ej.: Miren el anuncio nuevo"></div>
+   ${pend.length?`<p class="sm">⏳ ${pend.length===1?'Falta':'Faltan'}: ${pend.map(t=>esc(t.name)).join(', ')}</p>`:''}`};
+ const _do=window.dvOnline;window.dvOnline=()=>_do()+`<div style="grid-column:1/-1">${dsec('📣 Llamar a los profes',`<p class="muted sm">Hace sonar el teléfono para que miren la app: a un grupo o a una sola persona. Si la tienen abierta o en segundo plano, suena fuerte y aparece una pantalla hasta que tocan “Ya la miré”. Si la app está cerrada, les llega una notificación con el sonido normal del teléfono (si el celular está en silencio, solo vibra). Solo les llega a quienes activaron las notificaciones.</p>
+  <div class="bar" style="margin:8px 0">${[...PR,['one','Una persona']].map(([k,l])=>`<button class="btn ${pTo===k?'':'s'} sm" onclick="callTo('${k}')">${l}</button>`).join('')}</div>
+  <div id="pgform"></div>
   <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="pgsend" style="background:#dc2626" onclick="callSend()">📣 Hacer sonar los teléfonos</button><button class="btn s" onclick="callTest()">Probar en este dispositivo</button></div>
   <div id="pgl" style="margin-top:12px"></div>`)}</div>`;
- const _dp=devPg;devPg=function(){const r=_dp();if(devTab==='online'){callRender();if(!last&&sb)loadLast()}return r};
- const _or=window.onlRender;window.onlRender=function(){_or();if(last)callRender()};})();
+ const _dp=devPg;devPg=function(){const r=_dp();if(devTab==='online'){callForm();callRender();if(!last&&sb)loadLast()}return r};
+ const _or=window.onlRender;window.onlRender=function(){_or();if(last)callRender();if(pTo==='one'&&$('#pgwho')&&$('#pgwho').options.length<2)callForm()};})();
 </script>
 <style>#pingov{position:fixed;inset:0;z-index:100000;display:none;place-items:center;padding:20px;background:rgba(127,29,29,.92);animation:pgbg 1.1s infinite alternate}
 @keyframes pgbg{to{background:rgba(220,38,38,.95)}}

@@ -22,6 +22,10 @@ create table if not exists public.ping_acks (
   primary key (ping_id, user_id)
 );
 
+-- Llamado a una sola persona (14/12)
+alter table public.pings add column if not exists to_user uuid;
+alter table public.pings add column if not exists to_name text;
+
 alter table public.pings enable row level security;
 alter table public.ping_acks enable row level security;
 
@@ -51,6 +55,25 @@ begin
   return v_id;
 end $$;
 
+-- Llamar a una sola persona (solo desarrolladores)
+create or replace function public.send_ping_to(p_user uuid, p_msg text)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare v_name text; v_to record; v_id uuid;
+begin
+  select name into v_name from public.profiles
+   where id = auth.uid() and role = 'DEV' and coalesce(active, true);
+  if not found then raise exception 'Solo los desarrolladores pueden llamar a los profes.'; end if;
+  select id, name, role into v_to from public.profiles where id = p_user and coalesce(active, true);
+  if not found then raise exception 'Esa persona no existe o está desactivada.'; end if;
+  if exists (select 1 from public.pings where by_id = auth.uid() and created_at > now() - interval '10 seconds') then
+    raise exception 'Esperá unos segundos antes de volver a llamar.';
+  end if;
+  insert into public.pings (by_id, by_name, roles, message, to_user, to_name)
+  values (auth.uid(), v_name, array[v_to.role], nullif(left(trim(coalesce(p_msg, '')), 160), ''), v_to.id, v_to.name)
+  returning id into v_id;
+  return v_id;
+end $$;
+
 -- "Ya la miré"
 create or replace function public.ack_ping(p_id uuid)
 returns void language plpgsql security definer set search_path = public as $$
@@ -65,6 +88,8 @@ end $$;
 
 revoke all on function public.send_ping(text[], text) from public, anon;
 revoke all on function public.ack_ping(uuid) from public, anon;
+revoke all on function public.send_ping_to(uuid, text) from public, anon;
+grant execute on function public.send_ping_to(uuid, text) to authenticated;
 grant execute on function public.send_ping(text[], text) to authenticated;
 grant execute on function public.ack_ping(uuid) to authenticated;
 
