@@ -46,6 +46,16 @@ Deno.serve(async (req) => {
     // Llamado desde el Laboratorio DEV: "mirá la app"
     const { data: pg } = await db.from("pings").select("*").eq("id", body.id).maybeSingle();
     if (!pg) return Response.json({ sent: 0, motivo: "sin llamado" });
+    if (pg.kind === "medico") {
+      // Llamado a la doctora: el mensaje completo se lee en la app; acá va el comienzo
+      roles = ["MEDICO"];
+      const txt = String(pg.message ?? "").replace(/\s+/g, " ").trim();
+      msg = {
+        title: "🩺 Coordinación te necesita",
+        body: txt.length > 170 ? txt.slice(0, 170) + "… (abrí Brisa para leer todo)" : (txt || "Abrí Brisa ahora."),
+        tag: `llamado-${pg.id}`, urgent: true,
+      };
+    } else {
     const one = !!pg.to_user; // a una sola persona: todo en singular
     if (one) onlyUser = String(pg.to_user);
     else {
@@ -55,6 +65,7 @@ Deno.serve(async (req) => {
     msg = one
       ? { title: "📣 Coordinación te llama", body: pg.message ? `${pg.message} — abrí Brisa ahora.` : "Abrí Brisa ahora, tenés algo para mirar.", tag: `llamado-${pg.id}`, urgent: true }
       : { title: "📣 Coordinación los llama", body: pg.message ? `${pg.message} — abran Brisa ahora.` : "Abran Brisa ahora, tienen algo para mirar.", tag: `llamado-${pg.id}`, urgent: true };
+    }
   } else if (body.type === "guardia") {
     // Empieza o termina el horario de guardia: se avisa al personal (los desarrolladores ya lo saben)
     const { data: g } = await db.from("site_alerts").select("*").eq("kind", "guardia").maybeSingle();

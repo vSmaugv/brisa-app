@@ -10,6 +10,7 @@ App web para el personal de la escuela de verano: alertas, materiales, asistenci
   - `eliminar-usuarios.sql`: habilita eliminar cuentas (la de Genadev queda protegida).
   - `ayudas-seguras.sql`: evita que dos personas que tocan "Tomar" a la vez dejen la alerta como resuelta.
   - `grupos-10-11.sql`: crea los cronogramas separados de Grupo 10 años y Grupo 11 años (copia del de Pablo).
+  - `llamar-doctora.sql`: botón del Laboratorio DEV para llamar a la doctora con un mensaje largo (requiere llamar-profes.sql y volver a desplegar send-push).
   - `llamar-profes.sql`: botón del Laboratorio DEV para hacer sonar el teléfono de los profes (requiere push.sql y volver a desplegar send-push).
   - `prestamos-proteccion.sql`: las salidas de material quedan como registro permanente (no se pueden alterar ni reabrir).
 
