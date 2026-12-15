@@ -1,5 +1,5 @@
 -- Brisa · Llamar a la doctora (15/12)
--- Botón del Laboratorio DEV para llamar a la doctora con un mensaje largo (sin límite de caracteres),
+-- Botón para llamar a la doctora (Laboratorio DEV, y coordinadores desde Alertas e Inicio) con un mensaje largo (sin límite de caracteres),
 -- sin tener que crear un pedido de ayuda. Usa el mismo sistema que "Llamar a los profes".
 -- Requisito: haber ejecutado llamar-profes.sql. Solo AGREGA cosas, no borra ni modifica datos.
 -- Se puede ejecutar más de una vez sin problema.
@@ -11,8 +11,8 @@ returns uuid language plpgsql security definer set search_path = public as $$
 declare v_name text; v_id uuid;
 begin
   select name into v_name from public.profiles
-   where id = auth.uid() and role = 'DEV' and coalesce(active, true);
-  if not found then raise exception 'Solo los desarrolladores pueden llamar a la doctora desde acá.'; end if;
+   where id = auth.uid() and role in ('DEV', 'COORD_GENERAL', 'COORD_ESCUELA') and coalesce(active, true);
+  if not found then raise exception 'Solo coordinación y desarrolladores pueden llamar a la doctora.'; end if;
   if coalesce(trim(p_msg), '') = '' then raise exception 'Escribí el mensaje para la doctora.'; end if;
   if not exists (select 1 from public.profiles where role = 'MEDICO' and coalesce(active, true)) then
     raise exception 'No hay ninguna cuenta de Médico activa.';

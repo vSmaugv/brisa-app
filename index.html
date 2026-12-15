@@ -397,7 +397,7 @@ tbody tr{transition:background .12s}
 <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 20v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2M9.5 10a3.500 3.500 0 100-7 3.500 3.500 0 000 7M21 20v-2a4 4 0 00-3-3.900"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16v-5M13 16V8M18 16v-3"/></symbol>
 <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol><symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5V3h4M16 17l5-5-5-5M21 12H9"/></symbol>
 <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 000 18z" fill="currentColor"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></symbol>
-<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 000-7.8zM12 9v5M9.5 11.5h5"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
 <symbol id="i-bug" viewBox="0 0 24 24"><path d="M8 8h8v8a4 4 0 01-8 0zM12 8V4M4 12h4M16 12h4M5 6l3 3M19 6l-3 3M5 18l3-3M19 18l-3-3"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18h.01"/></symbol></defs></svg>
 
@@ -1062,7 +1062,7 @@ setInterval(()=>{const e=document.getElementById('nowc');if(e&&page==='home')e.i
 function quick(){const q=[['help','Pedir ayuda',"helpModal()",'d']];
  if(canAtt())q.push(['check','Tomar asistencia',"go('attendance')",'']);
  q.push(['swap','Sacar o devolver material',"movModal()",'']);
- if(can('publicar_avisos'))q.push(['mega','Publicar aviso',"newsModal()",'']);if(can('activar_protocolo'))q.push(['alert','Protocolo',"protoModal()",'d']);
+ if(can('publicar_avisos'))q.push(['mega','Publicar aviso',"newsModal()",'']);if(can('activar_protocolo'))q.push(['alert','Protocolo',"protoModal()",'d']);if(window.canDoc&&canDoc())q.push(['heart','Llamar a la doctora',"docModal()",'d']);
  if(isSup()&&pend().length)q.unshift(['bell','Atender ('+pend().length+')',"go('help')",'d']);
  q.push(['bug','Reportar un problema',"fbModal()",'']);
  return`<div class="qk" role="toolbar" aria-label="Accesos rápidos">${q.map(([i,l,f,c])=>`<button class="qb ${c?'qd':''}" onclick="${f}">${ic(i)}<span>${l}</span></button>`).join('')}</div>`}
@@ -1137,7 +1137,7 @@ function mobileHome(){const h=new Date().getHours(),g=h<6?'Buenas noches':h<13?'
  let stc;if(U.length)stc=`<button class="mstat bad" onclick="go('help')"><span class="msi">${ic('alert')}</span><span><b>${U.length} urgente${U.length>1?'s':''} sin atender</b><small>Tocá para atender ahora</small></span></button>`;
  else if(P.length)stc=`<button class="mstat warn" onclick="go('help')"><span class="msi">${ic('bell')}</span><span><b>${P.length} solicitud${P.length>1?'es':''} ${isSup()?'esperando':'tuya'+(P.length>1?'s':'')+' pendiente'+(P.length>1?'s':'')}</b><small>${isSup()?'Tocá para verlas':'Ya le llegó a coordinación'}</small></span></button>`;
  else stc=`<div class="mstat ok"><span class="msi">${ic('check')}</span><span><b>Todo en calma</b><small>No hay solicitudes pendientes</small></span></div>`;
- const q=[];if(isSup()&&pend().length)q.push(['bell','Atender',"go('help')",'#ef4444']);if(canAtt())q.push(['check','Asistencia',"go('attendance')",'#22c55e']);q.push(['swap','Sacar / devolver',"movModal()",'#0ea5e9']);if(isMat())q.push(['box','Materiales',"go('inventory')",'#f59e0b']);if(can('publicar_avisos'))q.push(['mega','Publicar aviso',"newsModal()",'#f97316']);q.push(['mega','Avisos',"go('news')",'#f97316']);if(can('activar_protocolo'))q.push(['alert','Protocolo',"protoModal()",'#b91c1c']);
+ const q=[];if(isSup()&&pend().length)q.push(['bell','Atender',"go('help')",'#ef4444']);if(canAtt())q.push(['check','Asistencia',"go('attendance')",'#22c55e']);q.push(['swap','Sacar / devolver',"movModal()",'#0ea5e9']);if(isMat())q.push(['box','Materiales',"go('inventory')",'#f59e0b']);if(can('publicar_avisos'))q.push(['mega','Publicar aviso',"newsModal()",'#f97316']);q.push(['mega','Avisos',"go('news')",'#f97316']);if(can('activar_protocolo'))q.push(['alert','Protocolo',"protoModal()",'#b91c1c']);if(window.canDoc&&canDoc())q.splice(1,0,['heart','Llamar a la doctora',"docModal()",'#e11d48']);
  const seen=new Set(),qq=q.filter(x=>!seen.has(x[1])&&seen.add(x[1])).slice(0,6);
  let w='';if(isSup()){const o=helps.filter(x=>x.st!=='Resuelta').slice(0,3);if(o.length)w+=`<div class="msec"><span>Solicitudes abiertas</span><button onclick="go('help')">Ver todas</button></div><div class="mlistc">${o.map(x=>`<button class="mrow" onclick="go('help')"><span class="mrt"><b>${esc(x.type)} <span class="pill ${x.pri==='Urgente'?'r':'b'}">${x.pri}</span></b><small class="muted">${esc(x.who)} · hace ${ago2(x.at)}</small></span></button>`).join('')}</div>`}
  if(isMat()){const l=items.filter(i=>i.total&&i.avail/i.total<=.3).slice(0,3);if(l.length)w+=`<div class="msec"><span>Stock bajo</span><button onclick="go('inventory')">Ver</button></div><div class="mlistc">${l.map(i=>`<div class="mrow"><span class="mrt"><b>${esc(i.name)}</b><small class="muted">quedan ${i.avail} de ${i.total}</small></span></div>`).join('')}</div>`}
@@ -1329,6 +1329,8 @@ function pwFields(id,mc,def){return`<div class="field"><label for="${id}">Contra
 <script>
 /* ===== Novedades: historial de actualizaciones (la más nueva primero) ===== */
 const CHANGELOG=[
+ {v:'2026-12-15c',f:'15 de diciembre',t:'Coordinación llama a la doctora',it:[
+  ['🩺','También para coordinadores','Los coordinadores pueden llamar a la doctora con el botón “Llamar a la doctora” en Alertas y en los accesos rápidos de Inicio, con mensaje largo y botones de prueba.']]},
  {v:'2026-12-15b',f:'15 de diciembre',t:'Llamar a la doctora',it:[
   ['🩺','Llamado directo','En Laboratorio DEV › Conectados hay un botón para llamar a la doctora sin crear un pedido de ayuda, con un mensaje largo sin límite de caracteres. Le suena el teléfono y ve el mensaje completo.'],
   ['👀','Probarlo antes','Dos botones de prueba: uno muestra cómo le sale a ella (pantalla, sonido y notificación) y otro hace sonar solo el sonido. Las pruebas no le llegan a nadie.']]},
@@ -1651,10 +1653,10 @@ helpStep=async function(id){const h=helps.find(x=>String(x.id)===String(id));if(
    if(lastDoc){const{data:da}=await sb.from('ping_acks').select('*').eq('ping_id',lastDoc.id).order('at');docAcks=da||[]}else docAcks=[]}catch(e){}
   if(last){const{data:a}=await sb.from('ping_acks').select('*').eq('ping_id',last.id).order('at');lastAcks=a||[]}else lastAcks=[]}catch(e){}if(page==='dev'&&devTab==='online'){callRender();docRender()}}
  function onIns(p){const t=p.table,n=p.new||{};
-  if(t==='pings'){if(mine(n)&&!cur)pingShow(n);if(isDev()){if(n.kind==='medico'){lastDoc=n;docAcks=[];if(page==='dev'&&devTab==='online')docRender()}else{last=n;lastAcks=[];if(page==='dev'&&devTab==='online')callRender()}}}
-  if(t==='ping_acks'&&lastDoc&&String(n.ping_id)===String(lastDoc.id)&&!docAcks.some(a=>String(a.user_id)===String(n.user_id))){docAcks.push(n);if(page==='dev'&&devTab==='online')docRender()}
+  if(t==='pings'){if(mine(n)&&!cur)pingShow(n);if(n.kind==='medico'&&canDoc()){lastDoc=n;docAcks=[];docRender()}if(isDev()){if(n.kind==='medico'){}else{last=n;lastAcks=[];if(page==='dev'&&devTab==='online')callRender()}}}
+  if(t==='ping_acks'&&lastDoc&&String(n.ping_id)===String(lastDoc.id)&&!docAcks.some(a=>String(a.user_id)===String(n.user_id))){docAcks.push(n);docRender()}
   if(t==='ping_acks'&&last&&String(n.ping_id)===String(last.id)&&!lastAcks.some(a=>String(a.user_id)===String(n.user_id))){lastAcks.push(n);if(page==='dev'&&devTab==='online')callRender()}}
- function pingChanStart(){pcUid=uid;pcBad=0;pc=sb.channel('llamados-'+Date.now()).on('postgres_changes',{event:'INSERT',schema:'public',table:'pings'},onIns).on('postgres_changes',{event:'INSERT',schema:'public',table:'ping_acks'},onIns).subscribe();catchUp();if(isDev())loadLast()}
+ function pingChanStart(){pcUid=uid;pcBad=0;pc=sb.channel('llamados-'+Date.now()).on('postgres_changes',{event:'INSERT',schema:'public',table:'pings'},onIns).on('postgres_changes',{event:'INSERT',schema:'public',table:'ping_acks'},onIns).subscribe();catchUp();if(isDev()||canDoc())loadLast()}
  function pingChanStop(){if(!pc)return;const c=pc;pc=null;sb.removeChannel(c).catch(()=>{})}
  setInterval(()=>{const on=sb&&typeof uid!=='undefined'&&uid&&user&&!$('#app').classList.contains('hidden');
   if(!on){if(pc)pingChanStop();if(cur){cur=null;soundOff();const o=document.getElementById('pingov');if(o)o.style.display='none'}return}
@@ -1698,11 +1700,12 @@ helpStep=async function(id){const h=helps.find(x=>String(x.id)===String(id));if(
    <p style="margin:6px 0">${ok.length?ok.map(a=>`✅ <b>${esc(a.name||'La doctora')}</b> ya lo leyó <span class="muted">(${hr(a.at)})</span>`).join('<br>'):'⏳ La doctora todavía no lo leyó'}</p>${ok.length&&pend.length?`<p class="sm">⏳ ${pend.length===1?'Falta':'Faltan'}: ${pend.map(t=>esc(t.name)).join(', ')}</p>`:''}`};
  const dmsg=()=>(($('#dcmsg')||{}).value||'').trim(),SAMPLE='Hola doctora, esto es una prueba del llamado desde el Laboratorio. Así te va a aparecer el mensaje cuando coordinación te necesite: con sonido, en pantalla completa y con una notificación en el teléfono.';
  window.docCount=()=>{const c=$('#dccount');if(c){const n=dmsg().length;c.textContent=n?n+(n===1?' carácter':' caracteres'):''}};
+ window.canDoc=()=>!!user&&['DEV','COORD_GENERAL','COORD_ESCUELA'].includes(user.role);
  window.docSend=async function(){const m=dmsg();if(!m)return bad('dcmsg','Escribí el mensaje para la doctora.');if(!sb)return toast('Solo funciona con la app conectada.','er');
-  if(!confirm('¿Llamar a la doctora con este mensaje?'))return;const b=$('#dcsend');if(b)b.disabled=true;
+  if(!confirm('¿Llamar a la doctora con este mensaje?'))return false;const b=$('#dcsend');if(b)b.disabled=true;
   try{const{error}=await sb.rpc('send_doc_call',{p_msg:m});
    if(error){const msg=error.message||'';if(/send_doc_call|PGRST202|does not exist|Could not find/i.test(msg+' '+error.code))toast('Falta ejecutar supabase/llamar-doctora.sql en Supabase.','er');else toast(msg||'No se pudo llamar a la doctora.','er');return}
-   toast('🩺 Llamado enviado a la doctora.','ok');log('Llamó a la doctora: '+(m.length>80?m.slice(0,80)+'…':m));$('#dcmsg').value='';docCount();setTimeout(loadLast,700)}
+   toast('🩺 Llamado enviado a la doctora.','ok');if($('#modalRoot .dcmod'))closeModal();log('Llamó a la doctora: '+(m.length>80?m.slice(0,80)+'…':m));if($('#dcmsg'))$('#dcmsg').value='';docCount();setTimeout(loadLast,700);return true}
   finally{setTimeout(()=>{const b=$('#dcsend');if(b)b.disabled=false},3000)}};
  window.docTestSound=()=>{burst();try{navigator.vibrate&&navigator.vibrate([700,200,700,200,700])}catch(e){}};
  window.docTest=async function(){const m=dmsg()||SAMPLE;
@@ -1711,10 +1714,15 @@ helpStep=async function(id){const h=helps.find(x=>String(x.id)===String(id));if(
   let pm=Notification.permission;if(pm==='default'){try{pm=await Notification.requestPermission()}catch(e){}}
   if(pm!=='granted')return toast('Para ver también la notificación de prueba, activá las notificaciones de Brisa en este dispositivo.','er');
   try{const r=await navigator.serviceWorker.ready;await r.showNotification('🩺 Coordinación te necesita',{body:docShort(m),tag:'llamado-prueba',icon:'icon-192.png',badge:'icon-192.png',requireInteraction:true,renotify:true,vibrate:[700,200,700,200,700]})}catch(e){toast('No se pudo mostrar la notificación de prueba.','er')}};
- const _do2=window.dvOnline;window.dvOnline=()=>_do2()+`<div style="grid-column:1/-1">${dsec('🩺 Llamar a la doctora',`<p class="muted sm">Para llamar a la doctora sin crear un pedido de ayuda. Le suena el teléfono y le aparece tu mensaje completo en pantalla hasta que toca “Ya lo leí”. Si tiene la app cerrada, le llega una notificación con el comienzo del mensaje.</p>
+ const docBody=()=>`<p class="muted sm">Para llamar a la doctora sin crear un pedido de ayuda (también lo pueden usar los coordinadores desde Alertas o Inicio). Le suena el teléfono y le aparece tu mensaje completo en pantalla hasta que toca “Ya lo leí”. Si tiene la app cerrada, le llega una notificación con el comienzo del mensaje.</p>
   <div class="field"><label for="dcmsg">Mensaje para la doctora <span class="muted sm" id="dccount"></span></label><textarea id="dcmsg" rows="6" placeholder="Escribí todo lo que necesite saber: qué pasó, dónde, quién…" oninput="docCount()"></textarea></div>
   <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="dcsend" style="background:#dc2626" onclick="docSend()">🩺 Llamar a la doctora</button><button class="btn s" onclick="docTest()">👀 Probar cómo le sale (con notificación)</button><button class="btn s" onclick="docTestSound()">🔊 Probar solo el sonido</button></div>
-  <div id="dcl" style="margin-top:12px"></div>`)}</div>`;
+  <div id="dcl" style="margin-top:12px"></div>`;
+ const _do2=window.dvOnline;window.dvOnline=()=>_do2()+`<div style="grid-column:1/-1">${dsec('🩺 Llamar a la doctora',docBody())}</div>`;
+ window.docModal=function(){if(!canDoc())return;modal('🩺 Llamar a la doctora',`<div class="dcmod">${docBody().replace(/<button class="btn" id="dcsend"[^>]*>[^<]*<\/button>/,'')}</div>`,async()=>{await docSend()},'🩺 Llamar a la doctora');
+  const b=$('#msave');if(b)b.style.background='#dc2626';docRender();if(sb)loadLast()};
+ {const _hp=helpPg;helpPg=function(){_hp();if(!canDoc())return;const btn=`<button class="btn" style="background:#dc2626" onclick="docModal()">🩺 Llamar a la doctora</button>`;
+  const hd=$('#page .head');if(hd&&!$('#page .dcbar')){const box=document.createElement('div');box.className='dcbar';box.innerHTML=btn;hd.after(box)}}}
  const _dp=devPg;devPg=function(){const r=_dp();if(devTab==='online'){callForm();callRender();docRender();if(!last&&!lastDoc&&sb)loadLast()}return r};
  const _or=window.onlRender;window.onlRender=function(){_or();if(last)callRender();if(pTo==='one'&&$('#pgwho')&&$('#pgwho').options.length<2)callForm()};})();
 </script>
@@ -1723,7 +1731,7 @@ helpStep=async function(id){const h=helps.find(x=>String(x.id)===String(id));if(
 #pingov .pgc{background:#fff;color:#111;border-radius:22px;padding:26px 22px;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}
 #pingov .pgi{font-size:58px;animation:pgsh .5s infinite alternate}@keyframes pgsh{from{transform:rotate(-12deg) scale(1)}to{transform:rotate(12deg) scale(1.12)}}
 #pingov h2{margin:6px 0 8px;font-size:24px}#pingov .pgm{font-size:18px;margin:0 0 8px}#pingov .pgw{color:#666;font-size:13px;margin:0 0 18px}
-#pingov .pglong{max-height:45vh;overflow:auto;white-space:pre-wrap;text-align:left;font-size:16px;line-height:1.45;background:#f8fafc;border-radius:12px;padding:12px;margin:0 0 10px}#pingov .pgdoc{max-width:560px}#pingov .btn{width:100%;justify-content:center;font-size:18px;padding:14px;background:#16a34a;color:#fff}
+.dcbar{margin:0 0 12px}.dcbar .btn{color:#fff}@media(max-width:760px){.dcbar .btn{width:100%;justify-content:center}}#pingov .pglong{max-height:45vh;overflow:auto;white-space:pre-wrap;text-align:left;font-size:16px;line-height:1.45;background:#f8fafc;border-radius:12px;padding:12px;margin:0 0 10px}#pingov .pgdoc{max-width:560px}#pingov .btn{width:100%;justify-content:center;font-size:18px;padding:14px;background:#16a34a;color:#fff}
 @media(prefers-reduced-motion:reduce){#pingov,#pingov .pgi{animation:none}}</style>
 <script>
 /* 15/12: el Grupo 10 y 11 años se separa en "Grupo 10 años" y "Grupo 11 años" (sin borrar nada) */
