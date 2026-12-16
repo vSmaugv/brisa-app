@@ -1794,7 +1794,7 @@ helpStep=async function(id){const h=helps.find(x=>String(x.id)===String(id));if(
   const{data,error}=await sb.from('locations').select('*').gte('created_at',day0().toISOString()).order('created_at',{ascending:false}).limit(400);
   if(error){noTable=/locations|does not exist|PGRST205|42P01/i.test((error.message||'')+' '+(error.code||''));loaded=true;return}
   noTable=false;locs=data||[];loaded=true}
- function onIns(p){const n=p.new||{};if(!n.id||locs.some(x=>x.id===n.id))return;locs.unshift(n);if(page==='ubicaciones')draw()}
+ function onIns(p){const n=p.new||{};if(p.table&&p.table!=='locations')return;if(!n.id||!n.grp||!n.place||locs.some(x=>x.id===n.id))return;locs.unshift(n);if(page==='ubicaciones')draw()}
  setInterval(()=>{const on=sb&&typeof uid!=='undefined'&&uid&&user&&!$('#app').classList.contains('hidden');
   if(!on){if(ch){sb.removeChannel(ch).catch(()=>{});ch=null}return}
   if(!ch||chUid!==uid){if(ch)sb.removeChannel(ch).catch(()=>{});chUid=uid;chBad=0;ch=sb.channel('ubic-'+Date.now()).on('postgres_changes',{event:'INSERT',schema:'public',table:'locations'},onIns).subscribe();load().then(()=>{if(page==='ubicaciones')draw()});return}
