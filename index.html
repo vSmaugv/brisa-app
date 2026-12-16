@@ -1939,7 +1939,7 @@ helpStep=async function(id){const h=helps.find(x=>String(x.id)===String(id));if(
    ${m.message?`<p class="mmm">${esc(m.message)}</p>`:''}${m.place?`<div class="mmp">📍 ${esc(m.place)}</div>`:''}<div class="mmw">${esc(m.by_name||'Coordinación')} · ${hr(m.created_at||Date.now())}${test?' · PRUEBA':''}</div>
    <button class="mmb" onclick="momClose()">¡Vamos! 🙌</button><button id="momsnd" class="mmb s" onclick="momSound()" style="display:none">🔊 Tocá para escuchar</button></div>`;
   o.style.display='grid';fx(o.querySelector('canvas'),pr.fx);playSnd(m);try{navigator.vibrate&&navigator.vibrate([120,80,120,80,300])}catch(e){}
-  clearTimeout(closeT);closeT=setTimeout(momClose,24000);if(!test)markSeen(m.id)};
+  clearTimeout(closeT);closeT=setTimeout(momClose,35000);if(!test)markSeen(m.id)};
  window.momClose=function(){clearTimeout(closeT);stopSnd();cancelAnimationFrame(raf);const o=document.getElementById('momov');if(o){o.style.display='none';o.innerHTML=''}};
  // ---------- cartel en Inicio ----------
  function banner(){if(page!=='home'&&page!=='dashboard')return;const pg=$('#page');if(!pg)return;const old=pg.querySelector('.mombar');const m=window.curMom;
@@ -1949,7 +1949,7 @@ helpStep=async function(id){const h=helps.find(x=>String(x.id)===String(id));if(
   const first=pg.querySelector('.head')||pg.firstElementChild;const d=document.createElement('div');d.innerHTML=html;const el=d.firstElementChild;el.dataset.id=m.id;
   if(first&&first.classList.contains('head'))first.after(el);else pg.prepend(el)}
  new MutationObserver(()=>{if(page==='home'||page==='dashboard')banner()}).observe(document.getElementById('page'),{childList:true});
- function set(m){window.curMom=m&&m.active&&today(m.created_at)?m:null;banner();if(page==='ubicaciones'&&typeof locPg==='function')locPg()}
+ function set(m){window.curMom=m&&m.active&&today(m.created_at)?m:null;banner();if(page==='momentos')momPg();if(page==='ubicaciones'&&typeof locPg==='function')locPg()}
  // ---------- datos ----------
  async function load(show){if(!sb)return;try{const{data,error}=await sb.from('moments').select('*').order('created_at',{ascending:false}).limit(1);if(error)return;const m=data&&data[0];set(m||null);
   if(show&&m&&m.active&&today(m.created_at)&&!seen(m.id)&&Date.now()-new Date(m.created_at)<10*60000)momShow(m)}catch(e){}}
@@ -1967,10 +1967,10 @@ helpStep=async function(id){const h=helps.find(x=>String(x.id)===String(id));if(
   const{error}=await sb.rpc('start_moment',{p_kind:o.k,p_title:o.t,p_emoji:o.e,p_place:o.pl||null,p_msg:o.m||null});
   if(error){const msg=(error.message||'')+' '+(error.code||'');toast(/start_moment|PGRST202|does not exist|Could not find/i.test(msg)?'Falta ejecutar supabase/momentos.sql en Supabase.':(error.message||'No se pudo activar el momento.'),'er');return false}
   log('Activó el '+o.t);return true}
- window.momStart=async function(k){const o=PRE.find(p=>p.k===k);if(!o)return;if(!confirm(`¿Activar «${o.t}» para TODO el club?\n\nA todos les va a aparecer la animación con música.`))return;if(await start(o))closeModal()};
+ window.momStart=async function(k){const o=PRE.find(p=>p.k===k);if(!o)return;if(!confirm(`¿Activar «${o.t}» para TODO el club?\n\nA todos les va a aparecer la animación con música.`))return;if(await start(o)){closeModal();if(page==='momentos')momPg()}};
  window.momEnd=async function(){if(!canMom()||!window.curMom)return;if(!confirm(`¿Terminar «${window.curMom.title}»?`))return;
   if(sb){const{error}=await sb.rpc('end_moment');if(error)return toast('No se pudo terminar el momento.','er')}else set(null);
-  log('Terminó el '+(window.curMom&&window.curMom.title||'momento'));toast('Momento terminado.','ok');closeModal()};
+  log('Terminó el '+(window.curMom&&window.curMom.title||'momento'));toast('Momento terminado.','ok');closeModal();if(page==='momentos')momPg()};
  window.momTest=k=>{const o=PRE.find(p=>p.k===k)||{};momShow({id:'t',kind:o.k,title:o.t,emoji:o.e,place:o.pl,message:o.m,by_name:user.name,created_at:Date.now()},1)};
  window.momModal=function(){if(!canMom())return;const m=window.curMom;
   modal('🎉 Momentos',`${m?`<div class="momact"><b>${esc(m.emoji||'🎉')} ¡${esc(m.title)}! está activo</b><span class="muted sm">desde las ${hr(m.created_at)}</span><button class="btn s sm" onclick="momEnd()">Terminar</button></div>`:''}
@@ -1981,9 +1981,27 @@ helpStep=async function(id){const h=helps.find(x=>String(x.id)===String(id));if(
     <div class="field"><label>Emoji</label><div class="moemo">${EMO.map((e,i)=>`<button type="button" class="${i?'':'on'}" onclick="document.querySelectorAll('.moemo button').forEach(b=>b.classList.toggle('on',b===this))">${e}</button>`).join('')}</div></div>
     <div class="field"><label for="mcp">¿Adónde van todos? (opcional)</label><input id="mcp" maxlength="60" placeholder="Ej.: Quincho"></div>
     <div class="field"><label for="mcm">Mensaje (opcional)</label><input id="mcm" maxlength="160" placeholder="Ej.: ¡Hay helado para todos!"></div></details>`,
-   async()=>{const t=($('#mct')||{}).value?$('#mct').value.trim():'';if(!t)return bad('mct','Para uno personalizado, poné un nombre. Para los de arriba, tocá «Activar».');
-    const e=(document.querySelector('.moemo button.on')||{}).textContent||'🎉';const o={k:'otro',t:/^momento/i.test(t)?t:'Momento '+t,e,pl:$('#mcp').value.trim(),m:$('#mcm').value.trim()};
-    if(!confirm(`¿Activar «${o.t}» para TODO el club?`))return;if(await start(o))closeModal()},'Activar personalizado')};
+   async()=>{if(await momCustom())closeModal()},'Activar personalizado')};
+ window.momCustom=async function(){const t=($('#mct')||{}).value?$('#mct').value.trim():'';if(!t){bad('mct','Para uno personalizado, poné un nombre. Para los de arriba, tocá «Activar».');return false}
+  const e=(document.querySelector('.moemo button.on')||{}).textContent||'🎉';const o={k:'otro',t:/^momento/i.test(t)?t:'Momento '+t,e,pl:$('#mcp').value.trim(),m:$('#mcm').value.trim()};
+  if(!confirm(`¿Activar «${o.t}» para TODO el club?`))return false;const ok=await start(o);if(ok&&page==='momentos')momPg();return ok};
+ // ---------- pestaña "Momentos" (solo coordinación y desarrolladores) ----------
+ window.momPg=function(){if(!canMom())return go('home');const m=window.curMom;
+  out(head('Momentos','A TODO el club le aparece una animación con música y el aviso de adónde ir. Usalo en momentos especiales.')+
+   (m?`<div class="momact"><b>${esc(m.emoji||'🎉')} ¡${esc(m.title)}! está activo</b><span class="muted sm">desde las ${hr(m.created_at)}${m.place?' · todos en '+esc(m.place):''}</span><button class="btn s sm" onclick="momShow(window.curMom,1)">Ver de nuevo</button><button class="btn sm" onclick="momEnd()">Terminar</button></div>`:'')+
+   `<div class="momgrid mompg">${PRE.map(p=>`<div class="momcard" style="background:linear-gradient(140deg,${p.c1},${p.c2})"><div class="mce">${p.e}</div><b>${esc(p.t)}</b><small>📍 ${esc(p.pl)}${SND[p.k]?' · 🎵 con canción':''}</small><div class="mcb"><button class="btn sm" onclick="momStart('${p.k}')">Activar</button><button class="btn s sm" onclick="momTest('${p.k}')">Probar</button></div></div>`).join('')}</div>
+   <div class="card" style="margin-top:14px"><h3 style="margin:0 0 10px">Crear uno personalizado</h3>
+    <div class="field"><label for="mct">Nombre</label><input id="mct" maxlength="40" placeholder="Ej.: Momento helado"></div>
+    <div class="field"><label>Emoji</label><div class="moemo">${EMO.map((e,i)=>`<button type="button" class="${i?'':'on'}" onclick="document.querySelectorAll('.moemo button').forEach(b=>b.classList.toggle('on',b===this))">${e}</button>`).join('')}</div></div>
+    <div class="field"><label for="mcp">¿Adónde van todos? (opcional)</label><input id="mcp" maxlength="60" placeholder="Ej.: Quincho 2"></div>
+    <div class="field"><label for="mcm">Mensaje (opcional)</label><input id="mcm" maxlength="160" placeholder="Ej.: ¡Hay helado para todos!"></div>
+    <button class="btn" onclick="momCustom()">🎉 Activar personalizado</button></div>`)};
+ PN.momentos='Momentos';SC.momentos='#db2777';
+ const NI=['momentos','Momentos','party'];
+ const syncNav=()=>{const i=NAV.findIndex(n=>n[0]==='momentos');if(canMom()){if(i<0){const j=NAV.findIndex(n=>n[0]==='ubicaciones');NAV.splice(j<0?NAV.length:j+1,0,NI)}}else if(i>=0)NAV.splice(i,1)};
+ {const _b=buildNav;buildNav=function(){syncNav();return _b.apply(this,arguments)}}
+ if(typeof moreSheet==='function'){const _m=moreSheet;moreSheet=function(){syncNav();return _m.apply(this,arguments)}}
+ {const _g=go;go=function(p){if(p!=='momentos')return _g(p);if(!canMom())return _g('home');page='momentos';document.querySelectorAll('.nb').forEach(b=>b.dataset.p===p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0);momPg();refresh();$('#page').focus({preventScroll:true});$('#sr').textContent='Momentos'}}
 })();
 </script>
 <style>#momov{position:fixed;inset:0;z-index:99990;display:none;place-items:center;overflow:hidden;color:#fff;text-align:center;padding:24px}
@@ -2004,7 +2022,7 @@ helpStep=async function(id){const h=helps.find(x=>String(x.id)===String(id));if(
 .mombar{display:flex;align-items:center;gap:12px;color:#fff;border-radius:18px;padding:12px 14px;margin:0 0 14px;box-shadow:0 8px 20px rgba(0,0,0,.12)}
 .mombar .mbe{font-size:34px}.mombar .mbt{flex:1;min-width:0;display:flex;flex-direction:column}.mombar .mbt b{font-size:17px}.mombar .mbt span{font-size:13px;opacity:.92}
 .mombar .mbb{border:0;border-radius:999px;background:rgba(255,255,255,.25);color:#fff;font:inherit;font-weight:700;padding:8px 12px;cursor:pointer}
-.momgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.momcard{color:#fff;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:3px}
+.momgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.momgrid.mompg{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.mompg .momcard{padding:16px;min-height:150px}.mompg .mce{font-size:44px}.momcard{color:#fff;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:3px}
 .momcard .mce{font-size:34px}.momcard b{font-size:15px}.momcard small{opacity:.92}.momcard .mcb{display:flex;gap:6px;margin-top:8px}.momcard .btn{background:#fff;color:#0f172a}.momcard .btn.s{background:rgba(255,255,255,.25);color:#fff}
 .momact{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:2px solid #db2777;border-radius:14px;padding:10px 12px;margin-bottom:12px}.momact b{flex:1}
 .momcus{margin-top:12px}.momcus summary{cursor:pointer;font-weight:700;padding:6px 0}.moemo{display:flex;flex-wrap:wrap;gap:6px}.moemo button{font-size:24px;border:2px solid transparent;background:color-mix(in srgb,currentColor 6%,transparent);border-radius:12px;padding:4px 8px;cursor:pointer}.moemo button.on{border-color:#db2777}
