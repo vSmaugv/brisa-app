@@ -2,10 +2,10 @@
    - Siempre pide primero la versión nueva a internet (así nunca queda una copia vieja).
    - Si no hay conexión, usa la última copia guardada para que la app abra igual.
    - No toca las consultas a Supabase (datos en tiempo real). */
-const CACHE = 'brisa-v3';
+const CACHE = 'brisa-v4';
 const SHELL = ['./', './index.html', './supabase.js?v=2.75.1', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png',
-  './emergenciainicio.mp3?v=2', './emergencialarga.mp3?v=2', './sounds/momento-pileta.mp3'];
+  './emergenciainicio.mp3?v=2', './emergencialarga.mp3?v=2', './sounds/momento-pileta.mp3', './sounds/momento-lluvia.mp3', './sounds/momento-foto.mp3', './sounds/momento-cierre.mp3'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(SHELL.map(u => c.add(u)))).then(() => self.skipWaiting()));

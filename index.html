@@ -1329,10 +1329,6 @@ function pwFields(id,mc,def){return`<div class="field"><label for="${id}">Contra
 <script>
 /* ===== Novedades: historial de actualizaciones (la más nueva primero) ===== */
 const CHANGELOG=[
- {v:'2026-12-16h',f:'16 de diciembre',t:'¡Momentos!',it:[
-  ['🏊','¡MOMENTO PILETA!','Coordinación puede activar un “Momento”: a todos les aparece una animación divertida con música (el de pileta tiene su canción) y el aviso de adónde ir.'],
-  ['📍','Todos en el mismo lugar','Mientras el momento está activo, Inicio lo muestra arriba y en “¿Dónde estamos?” todos los grupos aparecen en ese lugar.'],
-  ['🎉','Varios momentos','Vienen armados: pileta, lluvia, foto grupal y cierre. También se puede crear uno personalizado.']]},
  {v:'2026-12-16g',f:'16 de diciembre',t:'Guardias con más gente',it:[
   ['🛡️','Nuevos en la guardia','Se suman a la guardia de todos los grupos: Agustín los martes, Morena los miércoles y Paco los viernes.']]},
  {v:'2026-12-16f',f:'16 de diciembre',t:'Cronogramas nuevos',it:[
@@ -1907,9 +1903,9 @@ helpStep=async function(id){const h=helps.find(x=>String(x.id)===String(id));if(
 (()=>{const PRE=[
   {k:'pileta',e:'🏊',t:'Momento pileta',pl:'Pileta',m:'Desde ahora hasta la salida, ¡todos a la pileta!',c1:'#0284c7',c2:'#22d3ee',fx:'bubbles'},
   {k:'lluvia',e:'☔',t:'Momento lluvia',pl:'SUM',m:'Todos los grupos a un lugar techado.',c1:'#334155',c2:'#64748b',fx:'rain'},
-  {k:'foto',e:'📸',t:'Momento foto grupal',pl:'Cancha de fútbol',m:'Todos los grupos a la cancha para la foto.',c1:'#ea580c',c2:'#facc15',fx:'confetti'},
-  {k:'cierre',e:'🎉',t:'Momento cierre',pl:'Punto de encuentro',m:'¡Terminamos el día! Todos al punto de encuentro.',c1:'#7c3aed',c2:'#ec4899',fx:'confetti'}];
- const SND={pileta:'sounds/momento-pileta.mp3'};
+  {k:'foto',e:'📸',t:'Momento foto',pl:'Cancha de fútbol (atrás del Quincho 2)',m:'¡Todos a la cancha de fútbol, atrás del Quincho 2!',c1:'#ea580c',c2:'#facc15',fx:'confetti'},
+  {k:'cierre',e:'🎉',t:'Momento cierre',pl:'Quincho 2',m:'¡Todos al Quincho 2!',c1:'#7c3aed',c2:'#ec4899',fx:'confetti'}];
+ const SND={pileta:'sounds/momento-pileta.mp3',lluvia:'sounds/momento-lluvia.mp3',foto:'sounds/momento-foto.mp3',cierre:'sounds/momento-cierre.mp3'};
  const EMO=['🎉','🏊','☔','📸','⚽','🍦','🎶','🌞','🏆','🎈'];
  window.canMom=()=>!!user&&['DEV','COORD_GENERAL','COORD_ESCUELA'].includes(user.role);
  window.curMom=null;let ch=null,chUid=null,chBad=0,au=null,raf=0,closeT=0;
