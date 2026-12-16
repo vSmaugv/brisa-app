@@ -1879,7 +1879,7 @@ helpStep=async function(id){const h=helps.find(x=>String(x.id)===String(id));if(
   catch(e){console.error(e);toast('No se pudo generar el Excel.','er')}};
  const _ip=invPg;invPg=function(){_ip();const h=$('#page .head');if(!h||$('#page .xlsbtn'))return;
   const b=document.createElement('button');b.className='btn s xlsbtn';b.innerHTML='📥 Descargar Excel';b.onclick=()=>matExcel();
-  const box=h.children.length>1?h.lastElementChild:h;box.append(b)};
+  if(isMob()){b.style.cssText='width:100%;justify-content:center;margin:0 0 12px';h.after(b)}else{const box=h.children.length>1?h.lastElementChild:h;box.append(b)}};
 })();
 </script>
 </body>
