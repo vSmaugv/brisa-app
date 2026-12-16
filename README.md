@@ -9,6 +9,7 @@ App web para el personal de la escuela de verano: alertas, materiales, asistenci
   - `cronogramas.sql`: carga los cronogramas de cada grupo.
   - `eliminar-usuarios.sql`: habilita eliminar cuentas (la de Genadev queda protegida).
   - `ayudas-seguras.sql`: evita que dos personas que tocan "Tomar" a la vez dejen la alerta como resuelta.
+  - `borrar-grupo-10-11.sql`: borra el cronograma viejo del Grupo 10 y 11 años (antes se asegura de que existan los de 10 años y 11 años).
   - `ubicaciones.sql`: pestaña ¿Dónde estamos? (en qué lugar del club está cada grupo).
   - `cronograma-11.sql`: carga el cronograma propio del Grupo 11 años (sin choques de horario con otros grupos, salvo la pileta).
   - `grupos-10-11.sql`: crea los cronogramas separados de Grupo 10 años y Grupo 11 años (copia del de Pablo).

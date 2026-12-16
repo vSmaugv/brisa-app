@@ -1329,6 +1329,8 @@ function pwFields(id,mc,def){return`<div class="field"><label for="${id}">Contra
 <script>
 /* ===== Novedades: historial de actualizaciones (la más nueva primero) ===== */
 const CHANGELOG=[
+ {v:'2026-12-16d',f:'16 de diciembre',t:'Adiós al Grupo 10 y 11 años',it:[
+  ['🗑️','Grupo junto eliminado','El Grupo 10 y 11 años ya no aparece en ninguna parte de la página: quedan solo el Grupo 10 años y el Grupo 11 años, cada uno con su cronograma.']]},
  {v:'2026-12-16c',f:'16 de diciembre',t:'Excel de materiales',it:[
   ['📥','Descargar Excel','En Materiales hay un botón “Descargar Excel” con todo lo que hay, una hoja con lo que está roto o dañado, otra con lo que está en uso (quién lo tiene) y un resumen.']]},
  {v:'2026-12-16b',f:'16 de diciembre',t:'¿Dónde estamos?',it:[
@@ -1749,7 +1751,12 @@ helpStep=async function(id){const h=helps.find(x=>String(x.id)===String(id));if(
   if(has&&i<0)GRP.splice(GRP.indexOf(N11)+1,0,OLD);if(!has&&i>=0){GRP.splice(i,1);if(att.grp===OLD){att.grp=N10;try{store.set('brisa-grp',att.grp)}catch(e){}}}};
  // Cronogramas: si ya están los dos nuevos, el viejo deja de mostrarse (sigue guardado) y se ordenan por grupo
  const fixT=()=>{const L=crons(),has=n=>L.some(t=>t.name.includes(n+' ·'));
-  if(has(N10)&&has(N11))for(let i=tpls.length-1;i>=0;i--){const t=tpls[i];if(t.sheet&&t.sheet.kind==='cron'&&t.name.includes(OLD))tpls.splice(i,1)}
+  // 16/12: el grupo junto se borra de toda la página. Si en la base todavía no están los separados, se muestran a partir del viejo
+  const old=tpls.find(t=>t.sheet&&t.sheet.kind==='cron'&&t.name.includes(OLD));
+  if(old){const mk=(g,extra)=>{const sh=JSON.parse(JSON.stringify(old.sheet));sh.name=old.name.replace(OLD,g);if(extra)Object.assign(sh.cells,extra);return Object.assign({},old,{id:'sin-sql-'+g,name:sh.name,sheet:sh,virt:1})};
+   const c11=(CRON.find(c=>c.name.includes(N11+' ·'))||{}).sheet;const cells11={};if(c11)for(const k in c11.cells)if(/^[35],[1-5]$/.test(k))cells11[k]=c11.cells[k];
+   if(!has(N10))tpls.push(mk(N10));if(!has(N11))tpls.push(mk(N11,cells11))}
+  for(let i=tpls.length-1;i>=0;i--){const t=tpls[i];if(t.sheet&&t.sheet.kind==='cron'&&t.name.includes(OLD))tpls.splice(i,1)}
   const gi=t=>{const g=t.name.replace('Cronograma · ','').split(' · ')[0];const k=GRP.indexOf(g);return k<0?99:k};
   const cr=tpls.filter(t=>t.sheet&&t.sheet.kind==='cron').sort((a,b)=>gi(a)-gi(b));let j=0;
   for(let i=0;i<tpls.length;i++)if(tpls[i].sheet&&tpls[i].sheet.kind==='cron')tpls[i]=cr[j++]};
@@ -1881,6 +1888,10 @@ helpStep=async function(id){const h=helps.find(x=>String(x.id)===String(id));if(
   const b=document.createElement('button');b.className='btn s xlsbtn';b.innerHTML='📥 Descargar Excel';b.onclick=()=>matExcel();
   if(isMob()){b.style.cssText='width:100%;justify-content:center;margin:0 0 12px';h.after(b)}else{const box=h.children.length>1?h.lastElementChild:h;box.append(b)}};
 })();
+</script>
+<script>
+/* 16/12: los cronogramas provisorios de 10 y 11 (cuando todavía no se ejecutó el SQL) no se editan */
+(()=>{const _e=editSheet;editSheet=function(i){const t=tpls[i];if(t&&t.virt){toast('Para editar este cronograma, primero ejecutá supabase/borrar-grupo-10-11.sql en Supabase.','er');return}return _e.apply(this,arguments)}})();
 </script>
 </body>
 </html>
