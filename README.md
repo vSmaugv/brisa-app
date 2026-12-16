@@ -9,6 +9,7 @@ App web para el personal de la escuela de verano: alertas, materiales, asistenci
   - `cronogramas.sql`: carga los cronogramas de cada grupo.
   - `eliminar-usuarios.sql`: habilita eliminar cuentas (la de Genadev queda protegida).
   - `ayudas-seguras.sql`: evita que dos personas que tocan "Tomar" a la vez dejen la alerta como resuelta.
+  - `momentos.sql`: función Momentos (¡MOMENTO PILETA!): animación con música para todo el club (requiere volver a desplegar send-push para la notificación).
   - `guardias-agregar.sql`: suma a Agustín (martes), Morena (miércoles) y Paco (viernes) a la guardia de todos los cronogramas.
   - `cronogramas-nuevos.sql`: cronogramas rehechos para todos los grupos (merienda común 10:45–11:15, sin cruces de actividades salvo pileta). Guarda respaldo en cronogramas_respaldo.
   - `borrar-grupo-10-11.sql`: borra el cronograma viejo del Grupo 10 y 11 años (antes se asegura de que existan los de 10 años y 11 años).

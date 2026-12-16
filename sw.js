@@ -2,10 +2,10 @@
    - Siempre pide primero la versión nueva a internet (así nunca queda una copia vieja).
    - Si no hay conexión, usa la última copia guardada para que la app abra igual.
    - No toca las consultas a Supabase (datos en tiempo real). */
-const CACHE = 'brisa-v2';
+const CACHE = 'brisa-v3';
 const SHELL = ['./', './index.html', './supabase.js?v=2.75.1', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png',
-  './emergenciainicio.mp3?v=2', './emergencialarga.mp3?v=2'];
+  './emergenciainicio.mp3?v=2', './emergencialarga.mp3?v=2', './sounds/momento-pileta.mp3'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(SHELL.map(u => c.add(u)))).then(() => self.skipWaiting()));
@@ -21,7 +21,7 @@ self.addEventListener('fetch', e => {
   const keep = !/[?&](r|d)=/.test(url.search); // pruebas de supabase.js con número aleatorio: no se guardan
   e.respondWith(
     fetch(req).then(res => {
-      if (res.ok && keep) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(req, cp)); }
+      if (res.ok && res.status === 200 && keep) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(req, cp)); }
       return res;
     }).catch(() => caches.match(req).then(m => m || (req.mode === 'navigate' ? caches.match('./index.html') : Response.error())))
   );

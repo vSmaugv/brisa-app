@@ -4,6 +4,7 @@
 //   - alguien pide ayuda (urgente o normal)  -> avisa a coordinación, médicos, guardavidas y DEV
 //   - se activa un protocolo de emergencia   -> avisa a TODO el personal (con modo guardia activo: solo a DEV)
 //   - empieza o termina el modo guardia      -> avisa al personal (no a DEV)
+//   - se activa un "Momento" (¡MOMENTO PILETA!) -> avisa a todo el personal
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -66,6 +67,18 @@ Deno.serve(async (req) => {
       ? { title: "📣 Coordinación te llama", body: pg.message ? `${pg.message} — abrí Brisa ahora.` : "Abrí Brisa ahora, tenés algo para mirar.", tag: `llamado-${pg.id}`, urgent: true }
       : { title: "📣 Coordinación los llama", body: pg.message ? `${pg.message} — abran Brisa ahora.` : "Abran Brisa ahora, tienen algo para mirar.", tag: `llamado-${pg.id}`, urgent: true };
     }
+  } else if (body.type === "moment") {
+    // "Momentos" (por ejemplo ¡MOMENTO PILETA!): a todo el personal; con modo guardia activo, solo a DEV
+    const { data: m } = await db.from("moments").select("*").eq("id", body.id).maybeSingle();
+    if (!m || !m.active) return Response.json({ sent: 0, motivo: "sin momento activo" });
+    const { data: g } = await db.from("site_alerts").select("active").eq("kind", "guardia").maybeSingle();
+    roles = g?.active ? ["DEV"] : ["DEV", "COORD_GENERAL", "COORD_ESCUELA", "PROFESOR", "MONITOR", "MEDICO", "GUARDAVIDAS", "ENCARGADO_MATERIAL"];
+    const t = String(m.title ?? "Momento").toUpperCase();
+    msg = {
+      title: `${m.emoji ?? "🎉"} ¡${t}!`,
+      body: m.message ?? (m.place ? `Todos a: ${m.place}` : "Abrí Brisa para verlo."),
+      tag: `momento-${m.id}`, urgent: false,
+    };
   } else if (body.type === "guardia") {
     // Empieza o termina el horario de guardia: se avisa al personal (los desarrolladores ya lo saben)
     const { data: g } = await db.from("site_alerts").select("*").eq("kind", "guardia").maybeSingle();
