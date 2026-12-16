@@ -1329,8 +1329,9 @@ function pwFields(id,mc,def){return`<div class="field"><label for="${id}">Contra
 <script>
 /* ===== Novedades: historial de actualizaciones (la más nueva primero) ===== */
 const CHANGELOG=[
- {v:'2026-12-16d',f:'16 de diciembre',t:'Adiós al Grupo 10 y 11 años',it:[
-  ['🗑️','Grupo junto eliminado','El Grupo 10 y 11 años ya no aparece en ninguna parte de la página: quedan solo el Grupo 10 años y el Grupo 11 años, cada uno con su cronograma.']]},
+ {v:'2026-12-16e',f:'16 de diciembre',t:'Adiós al Grupo 10 y 11 años',it:[
+  ['🗑️','Grupo junto eliminado','El Grupo 10 y 11 años ya no aparece en ninguna parte de la página (Asistencia, Materiales, Dónde estoy, Cronograma…): quedan solo el Grupo 10 años y el Grupo 11 años.'],
+  ['👤','Alumnos sin grupo','Si quedó algún alumno del grupo viejo, los coordinadores lo ven en Asistencia (Grupo 10 o 11 años) con un botón para mandarlo a su grupo.']]},
  {v:'2026-12-16c',f:'16 de diciembre',t:'Excel de materiales',it:[
   ['📥','Descargar Excel','En Materiales hay un botón “Descargar Excel” con todo lo que hay, una hoja con lo que está roto o dañado, otra con lo que está en uso (quién lo tiene) y un resumen.']]},
  {v:'2026-12-16b',f:'16 de diciembre',t:'¿Dónde estamos?',it:[
@@ -1746,9 +1747,9 @@ helpStep=async function(id){const h=helps.find(x=>String(x.id)===String(id));if(
 /* 15/12: el Grupo 10 y 11 años se separa en "Grupo 10 años" y "Grupo 11 años" (sin borrar nada) */
 (()=>{const OLD='Grupo 10 y 11 años',N10='Grupo 10 años',N11='Grupo 11 años';
  {const i=GRP.indexOf(OLD);if(i>=0)GRP.splice(i,1,N10,N11)}
- // Mientras queden alumnos en el grupo viejo, se puede seguir eligiendo para pasarlos a su grupo nuevo
- const syncOld=()=>{const has=studs.some(x=>x.grp===OLD),i=GRP.indexOf(OLD);
-  if(has&&i<0)GRP.splice(GRP.indexOf(N11)+1,0,OLD);if(!has&&i>=0){GRP.splice(i,1);if(att.grp===OLD){att.grp=N10;try{store.set('brisa-grp',att.grp)}catch(e){}}}};
+ // 16/12: el grupo viejo no aparece nunca más en ninguna lista (Asistencia, Materiales, Dónde estoy, etc.)
+ const syncOld=()=>{let i;while((i=GRP.indexOf(OLD))>=0)GRP.splice(i,1);if(att.grp===OLD){att.grp=N10;try{store.set('brisa-grp',att.grp)}catch(e){}}};
+ syncOld();
  // Cronogramas: si ya están los dos nuevos, el viejo deja de mostrarse (sigue guardado) y se ordenan por grupo
  const fixT=()=>{const L=crons(),has=n=>L.some(t=>t.name.includes(n+' ·'));
   // 16/12: el grupo junto se borra de toda la página. Si en la base todavía no están los separados, se muestran a partir del viejo
@@ -1767,11 +1768,11 @@ helpStep=async function(id){const h=helps.find(x=>String(x.id)===String(id));if(
  window.grpMove=async function(id,g){const x=studs.find(s=>String(s.id)===String(id));if(!x||!can('editar_alumnos'))return;
   if(sb){const{data,error}=await sb.from('students').update({grp:g}).eq('id',x.id).select();if(error||!data||!data.length)return toast('No se pudo cambiar el grupo.','er');await loadT('students')}else{x.grp=g;syncOld()}
   log('Pasó a '+x.name+' al '+g);toast(x.name+' ahora está en el '+g+'.','ok');if(page==='attendance')go('attendance')};
- const _al=attList;attList=function(){syncOld();_al();if(att.grp!==OLD)return;const el=$('#attOut');if(!el)return;
-  const L=studs.filter(x=>x.grp===OLD).sort((a,b)=>a.name.localeCompare(b.name,'es')),mng=can('editar_alumnos');
-  el.insertAdjacentHTML('afterbegin',`<div class="card" style="border:2px solid #f59e0b;margin-bottom:12px"><h3 style="margin:0 0 6px">Este grupo se separó en dos</h3><p class="sm" style="margin:0 0 10px">Ahora están el <b>${N10}</b> y el <b>${N11}</b>. ${L.length===1?'Queda 1 alumno':'Quedan '+L.length+' alumnos'} por pasar a su grupo${mng?'. Tocá a qué grupo va cada uno:':'. Pedile a coordinación que los pase.'}</p>
-   ${mng?L.map(x=>`<div class="row" style="justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid color-mix(in srgb,currentColor 10%,transparent);flex-wrap:wrap"><span>${esc(x.name)}</span><span class="row" style="gap:6px"><button class="btn s sm" onclick="grpMove('${esc(String(x.id))}','${N10}')">10 años</button><button class="btn s sm" onclick="grpMove('${esc(String(x.id))}','${N11}')">11 años</button></span></div>`).join(''):''}</div>`)};
- if(att.grp===OLD&&!studs.some(x=>x.grp===OLD)&&!sb)att.grp=N10;})();
+ const _al=attList;attList=function(){syncOld();_al();if(att.grp!==N10&&att.grp!==N11||!can('editar_alumnos'))return;const el=$('#attOut');if(!el)return;
+  const L=studs.filter(x=>x.grp===OLD).sort((a,b)=>a.name.localeCompare(b.name,'es'));if(!L.length)return;
+  el.insertAdjacentHTML('afterbegin',`<div class="card" style="border:2px solid #f59e0b;margin-bottom:12px"><h3 style="margin:0 0 6px">${L.length===1?'Falta asignarle grupo a 1 alumno':'Falta asignarles grupo a '+L.length+' alumnos'}</h3><p class="sm" style="margin:0 0 10px">${L.length===1?'Estaba':'Estaban'} en el grupo que se eliminó. Tocá a qué grupo va cada uno:</p>
+   ${L.map(x=>`<div class="row" style="justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid color-mix(in srgb,currentColor 10%,transparent);flex-wrap:wrap"><span>${esc(x.name)}</span><span class="row" style="gap:6px"><button class="btn s sm" onclick="grpMove('${esc(String(x.id))}','${N10}')">10 años</button><button class="btn s sm" onclick="grpMove('${esc(String(x.id))}','${N11}')">11 años</button></span></div>`).join('')}</div>`)};
+ })();
 </script>
 <script>
 /* 16/12: ¿Dónde estamos? — cada profe avisa en qué lugar del club está con su grupo. Necesita supabase/ubicaciones.sql */

@@ -34,7 +34,10 @@ begin
   end if;
 
   select count(*) into v_n from public.students where grp = 'Grupo 10 y 11 años';
-  if v_n > 0 then raise notice 'Atención: todavía hay % alumno(s) en el grupo viejo. Pasalos desde Asistencia.', v_n; end if;
+  if v_n > 0 then
+    raise notice 'Atención: todavía hay % alumno(s) sin grupo nuevo: %. Asignalos desde Asistencia › Grupo 10 años (aparecen arriba con dos botones).',
+      v_n, (select string_agg(name, ', ' order by name) from public.students where grp = 'Grupo 10 y 11 años');
+  end if;
 end $$;
 
 -- Para revisar: tienen que aparecer solo "Grupo 10 años" y "Grupo 11 años"
