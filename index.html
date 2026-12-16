@@ -397,7 +397,7 @@ tbody tr{transition:background .12s}
 <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 20v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2M9.5 10a3.500 3.500 0 100-7 3.500 3.500 0 000 7M21 20v-2a4 4 0 00-3-3.900"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16v-5M13 16V8M18 16v-3"/></symbol>
 <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol><symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5V3h4M16 17l5-5-5-5M21 12H9"/></symbol>
 <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 000 18z" fill="currentColor"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></symbol>
-<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 000-7.8zM12 9v5M9.5 11.5h5"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 000-7.8zM12 9v5M9.5 11.5h5"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
 <symbol id="i-bug" viewBox="0 0 24 24"><path d="M8 8h8v8a4 4 0 01-8 0zM12 8V4M4 12h4M16 12h4M5 6l3 3M19 6l-3 3M5 18l3-3M19 18l-3-3"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18h.01"/></symbol></defs></svg>
 
@@ -1062,7 +1062,7 @@ setInterval(()=>{const e=document.getElementById('nowc');if(e&&page==='home')e.i
 function quick(){const q=[['help','Pedir ayuda',"helpModal()",'d']];
  if(canAtt())q.push(['check','Tomar asistencia',"go('attendance')",'']);
  q.push(['swap','Sacar o devolver material',"movModal()",'']);
- if(can('publicar_avisos'))q.push(['mega','Publicar aviso',"newsModal()",'']);if(can('activar_protocolo'))q.push(['alert','Protocolo',"protoModal()",'d']);if(window.canDoc&&canDoc())q.push(['heart','Llamar a la doctora',"docModal()",'d']);
+ if(can('publicar_avisos'))q.push(['mega','Publicar aviso',"newsModal()",'']);if(can('activar_protocolo'))q.push(['alert','Protocolo',"protoModal()",'d']);if(window.locMine&&locMine())q.splice(1,0,['pin','Dónde estoy',"locModal()",'']);if(window.canDoc&&canDoc())q.push(['heart','Llamar a la doctora',"docModal()",'d']);
  if(isSup()&&pend().length)q.unshift(['bell','Atender ('+pend().length+')',"go('help')",'d']);
  q.push(['bug','Reportar un problema',"fbModal()",'']);
  return`<div class="qk" role="toolbar" aria-label="Accesos rápidos">${q.map(([i,l,f,c])=>`<button class="qb ${c?'qd':''}" onclick="${f}">${ic(i)}<span>${l}</span></button>`).join('')}</div>`}
@@ -1137,7 +1137,7 @@ function mobileHome(){const h=new Date().getHours(),g=h<6?'Buenas noches':h<13?'
  let stc;if(U.length)stc=`<button class="mstat bad" onclick="go('help')"><span class="msi">${ic('alert')}</span><span><b>${U.length} urgente${U.length>1?'s':''} sin atender</b><small>Tocá para atender ahora</small></span></button>`;
  else if(P.length)stc=`<button class="mstat warn" onclick="go('help')"><span class="msi">${ic('bell')}</span><span><b>${P.length} solicitud${P.length>1?'es':''} ${isSup()?'esperando':'tuya'+(P.length>1?'s':'')+' pendiente'+(P.length>1?'s':'')}</b><small>${isSup()?'Tocá para verlas':'Ya le llegó a coordinación'}</small></span></button>`;
  else stc=`<div class="mstat ok"><span class="msi">${ic('check')}</span><span><b>Todo en calma</b><small>No hay solicitudes pendientes</small></span></div>`;
- const q=[];if(isSup()&&pend().length)q.push(['bell','Atender',"go('help')",'#ef4444']);if(canAtt())q.push(['check','Asistencia',"go('attendance')",'#22c55e']);q.push(['swap','Sacar / devolver',"movModal()",'#0ea5e9']);if(isMat())q.push(['box','Materiales',"go('inventory')",'#f59e0b']);if(can('publicar_avisos'))q.push(['mega','Publicar aviso',"newsModal()",'#f97316']);q.push(['mega','Avisos',"go('news')",'#f97316']);if(can('activar_protocolo'))q.push(['alert','Protocolo',"protoModal()",'#b91c1c']);if(window.canDoc&&canDoc())q.splice(1,0,['heart','Llamar a la doctora',"docModal()",'#e11d48']);
+ const q=[];if(isSup()&&pend().length)q.push(['bell','Atender',"go('help')",'#ef4444']);if(canAtt())q.push(['check','Asistencia',"go('attendance')",'#22c55e']);q.push(['swap','Sacar / devolver',"movModal()",'#0ea5e9']);if(isMat())q.push(['box','Materiales',"go('inventory')",'#f59e0b']);if(can('publicar_avisos'))q.push(['mega','Publicar aviso',"newsModal()",'#f97316']);q.push(['mega','Avisos',"go('news')",'#f97316']);if(can('activar_protocolo'))q.push(['alert','Protocolo',"protoModal()",'#b91c1c']);if(window.canDoc&&canDoc())q.splice(1,0,['heart','Llamar a la doctora',"docModal()",'#e11d48']);if(window.locMine&&locMine())q.splice(1,0,['pin','Dónde estoy',"locModal()",'#14b8a6']);
  const seen=new Set(),qq=q.filter(x=>!seen.has(x[1])&&seen.add(x[1])).slice(0,6);
  let w='';if(isSup()){const o=helps.filter(x=>x.st!=='Resuelta').slice(0,3);if(o.length)w+=`<div class="msec"><span>Solicitudes abiertas</span><button onclick="go('help')">Ver todas</button></div><div class="mlistc">${o.map(x=>`<button class="mrow" onclick="go('help')"><span class="mrt"><b>${esc(x.type)} <span class="pill ${x.pri==='Urgente'?'r':'b'}">${x.pri}</span></b><small class="muted">${esc(x.who)} · hace ${ago2(x.at)}</small></span></button>`).join('')}</div>`}
  if(isMat()){const l=items.filter(i=>i.total&&i.avail/i.total<=.3).slice(0,3);if(l.length)w+=`<div class="msec"><span>Stock bajo</span><button onclick="go('inventory')">Ver</button></div><div class="mlistc">${l.map(i=>`<div class="mrow"><span class="mrt"><b>${esc(i.name)}</b><small class="muted">quedan ${i.avail} de ${i.total}</small></span></div>`).join('')}</div>`}
@@ -1329,6 +1329,9 @@ function pwFields(id,mc,def){return`<div class="field"><label for="${id}">Contra
 <script>
 /* ===== Novedades: historial de actualizaciones (la más nueva primero) ===== */
 const CHANGELOG=[
+ {v:'2026-12-16b',f:'16 de diciembre',t:'¿Dónde estamos?',it:[
+  ['📍','Ubicación de cada grupo','Nueva pestaña “¿Dónde estamos?” para todos: muestra en vivo en qué lugar del club está cada grupo y con qué profe, y qué dice el cronograma para ese momento.'],
+  ['👆','Avisar dónde estoy','Los profes, monitores y coordinadores tocan “Avisar dónde estoy” (también en los accesos rápidos de Inicio), eligen el grupo y el lugar con un toque, y listo.']]},
  {v:'2026-12-16a',f:'16 de diciembre',t:'Cronograma propio del Grupo 11 años',it:[
   ['📅','Grupo 11 años','Tiene su propio cronograma: ninguna actividad coincide en horario con la de otro grupo (solo se comparte la pileta) y no se repite ninguna en la semana. La guardia y los horarios quedan igual.']]},
  {v:'2026-12-15c',f:'15 de diciembre',t:'Coordinación llama a la doctora',it:[
@@ -1761,5 +1764,64 @@ helpStep=async function(id){const h=helps.find(x=>String(x.id)===String(id));if(
    ${mng?L.map(x=>`<div class="row" style="justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid color-mix(in srgb,currentColor 10%,transparent);flex-wrap:wrap"><span>${esc(x.name)}</span><span class="row" style="gap:6px"><button class="btn s sm" onclick="grpMove('${esc(String(x.id))}','${N10}')">10 años</button><button class="btn s sm" onclick="grpMove('${esc(String(x.id))}','${N11}')">11 años</button></span></div>`).join(''):''}</div>`)};
  if(att.grp===OLD&&!studs.some(x=>x.grp===OLD)&&!sb)att.grp=N10;})();
 </script>
+<script>
+/* 16/12: ¿Dónde estamos? — cada profe avisa en qué lugar del club está con su grupo. Necesita supabase/ubicaciones.sql */
+(()=>{const PL=['Pileta grande','Pileta chica','Cancha de fútbol','Cancha de básquet','Cancha de vóley','Cancha de hockey','Gimnasio','SUM','Quincho','Comedor','Parque / arboleda','Enfermería','Vestuarios','Entrada'];
+ let locs=[],ch=null,chUid=null,chBad=0,loaded=false,noTable=false;
+ const day0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+ const hr=d=>new Date(d).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});
+ const ago=d=>{const m=Math.max(0,Math.round((Date.now()-new Date(d))/60000));if(m<1)return'recién';if(m<60)return'hace '+m+' min';const h=Math.floor(m/60);return'hace '+h+' h'+(m%60?' '+m%60+' min':'')};
+ window.locMine=()=>!!user&&['PROFESOR','MONITOR','COORD_GENERAL','COORD_ESCUELA','DEV'].includes(user.role);
+ const myGrp=()=>{const st=store.get('brisa-locgrp-'+uid,'');if(GRP.includes(st))return st;const l=locs.find(x=>String(x.user_id)===String(uid));if(l&&GRP.includes(l.grp))return l.grp;
+  for(const nm of [user.name,String(user.name||'').split(' ')[0]]){const g=typeof profGroup==='function'&&nm?profGroup(nm):'';if(g&&GRP.includes(g))return g}return GRP.includes(att.grp)?att.grp:GRP[0]};
+ const latest=()=>{const m={};for(const l of locs)if(!m[l.grp]||new Date(l.created_at)>new Date(m[l.grp].created_at))m[l.grp]=l;return m};
+ const cronOf=g=>{try{const t=crons().find(t=>gname(t).split(' · ')[0]===g);if(!t)return'';const d=new Date().getDay();if(d<1||d>5)return'';const{cur}=cronNow(t,new Date().getHours()*60+new Date().getMinutes(),d);return cur&&cur.v||''}catch(e){return''}};
+ async function load(){if(!sb){loaded=true;return}
+  const{data,error}=await sb.from('locations').select('*').gte('created_at',day0().toISOString()).order('created_at',{ascending:false}).limit(400);
+  if(error){noTable=/locations|does not exist|PGRST205|42P01/i.test((error.message||'')+' '+(error.code||''));loaded=true;return}
+  noTable=false;locs=data||[];loaded=true}
+ function onIns(p){const n=p.new||{};if(!n.id||locs.some(x=>x.id===n.id))return;locs.unshift(n);if(page==='ubicaciones')draw()}
+ setInterval(()=>{const on=sb&&typeof uid!=='undefined'&&uid&&user&&!$('#app').classList.contains('hidden');
+  if(!on){if(ch){sb.removeChannel(ch).catch(()=>{});ch=null}return}
+  if(!ch||chUid!==uid){if(ch)sb.removeChannel(ch).catch(()=>{});chUid=uid;chBad=0;ch=sb.channel('ubic-'+Date.now()).on('postgres_changes',{event:'INSERT',schema:'public',table:'locations'},onIns).subscribe();load().then(()=>{if(page==='ubicaciones')draw()});return}
+  if(ch.state!=='joined'&&ch.state!=='joining'){if(++chBad>2){sb.removeChannel(ch).catch(()=>{});ch=null}}else chBad=0},4000);
+ addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&sb&&uid)load().then(()=>{if(page==='ubicaciones')draw()})});
+ setInterval(()=>{if(page==='ubicaciones'&&document.visibilityState==='visible'&&!$('#modalRoot .modal'))draw()},60000);
+ function formHtml(){const g=myGrp(),used=[...new Set(locs.map(l=>l.place))].filter(x=>!PL.includes(x)).slice(0,10);
+  return`<div class="field"><label for="lgrp">Grupo</label><select id="lgrp">${GRP.map(x=>`<option ${x===g?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
+  <div class="field"><label for="lplace">¿Dónde están?</label><input id="lplace" maxlength="80" list="lplist" placeholder="Tocá un lugar o escribilo"><datalist id="lplist">${[...PL,...used].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+   <div class="lchips">${[...PL,...used].map(x=>`<button type="button" class="lchip" onclick="locPick(this)">${esc(x)}</button>`).join('')}</div></div>
+  <div class="field"><label for="lnote">Nota (opcional)</label><input id="lnote" maxlength="200" placeholder="Ej.: después vamos a la pileta"></div>`}
+ window.locPick=b=>{const i=$('#lplace');if(i){i.value=b.textContent;document.querySelectorAll('.lchip').forEach(x=>x.classList.toggle('on',x===b))}};
+ async function save(){const g=$('#lgrp').value,pl=$('#lplace').value.trim(),nt=$('#lnote').value.trim();
+  if(!pl)return bad('lplace','Escribí o elegí dónde están.'),false;
+  if(sb){if(noTable)return toast('Falta ejecutar supabase/ubicaciones.sql en Supabase.','er'),false;
+   const{data,error}=await sb.from('locations').insert({grp:g,place:pl,note:nt||null,who:user.name,role:user.role}).select();
+   if(error){const m=(error.message||'')+' '+(error.code||'');toast(/locations|does not exist|PGRST205|42P01/i.test(m)?'Falta ejecutar supabase/ubicaciones.sql en Supabase.':'No se pudo guardar la ubicación.','er');return false}
+   if(data&&data[0]&&!locs.some(x=>x.id===data[0].id))locs.unshift(data[0])}
+  else locs.unshift({id:'d'+Date.now(),created_at:new Date().toISOString(),user_id:uid,who:user.name,role:user.role,grp:g,place:pl,note:nt||null});
+  store.set('brisa-locgrp-'+uid,g);log('Ubicación: '+g+' en '+pl);toast('Listo: el '+g+' está en '+pl+'.','ok');Snd.play('accepted');return true}
+ window.locModal=function(){if(!locMine())return;if(!loaded&&sb)load();modal('📍 ¿Dónde estás con tu grupo?',formHtml(),async()=>{if(await save()){closeModal();if(page==='ubicaciones')draw()}},'Guardar ubicación')};
+ function draw(){const L=latest(),mine=locMine();
+  const cards=GRP.map(g=>{const l=L[g],cr=cronOf(g),m=l?(Date.now()-new Date(l.created_at))/60000:0;
+   return`<div class="card lcard ${l?'':'lnone'}"><div class="lgr">${esc(g)}</div>${l?`<div class="lpl">${ic('pin')}<span>${esc(l.place)}</span></div>
+    <div class="muted sm">${esc(l.who||'—')} · ${ago(l.created_at)} (${hr(l.created_at)})</div>${l.note?`<div class="sm lnt">“${esc(l.note)}”</div>`:''}${m>45?`<div class="sm lold">⚠️ Hace rato que no se actualiza: puede haber cambiado.</div>`:''}`
+    :`<div class="lpl muted">${ic('pin')}<span>Sin ubicación hoy</span></div>`}${cr?`<div class="sm muted" style="margin-top:6px">Según el cronograma ahora: <b>${esc(cr)}</b></div>`:''}</div>`}).join('');
+  const hist=locs.slice(0,15);
+  out(head('¿Dónde estamos?','Dónde está cada grupo ahora en el club. Se actualiza solo.',mine?`<button class="btn" onclick="locModal()">${ic('pin')} Avisar dónde estoy</button>`:'')+
+   (noTable&&isDev()?`<div class="card" style="border:2px solid #f59e0b;margin-bottom:12px">Falta ejecutar <b>supabase/ubicaciones.sql</b> en Supabase para que funcione.</div>`:'')+
+   `<div class="lgrid">${cards}</div>
+   <div class="card" style="margin-top:14px"><h3 style="margin:0 0 8px">Movimientos de hoy</h3>${hist.length?`<div class="lhist">${hist.map(l=>`<div class="lh"><span class="muted sm">${hr(l.created_at)}</span><span><b>${esc(l.grp)}</b> → ${esc(l.place)}<span class="muted sm"> · ${esc(l.who||'')}</span></span></div>`).join('')}</div>`:'<p class="muted sm">Todavía nadie cargó una ubicación hoy.</p>'}</div>`)}
+ window.locPg=async function(){draw();if(sb&&!loaded){await load();if(page==='ubicaciones')draw()}};
+ PN.ubicaciones='¿Dónde estamos?';SC.ubicaciones='#14b8a6';
+ {const i=NAV.findIndex(n=>n[0]==='schedule');if(!NAV.some(n=>n[0]==='ubicaciones'))NAV.splice(i<0?NAV.length:i+1,0,['ubicaciones','¿Dónde estamos?','pin'])}
+ {const _g=go;go=function(p){if(p!=='ubicaciones')return _g(p);page='ubicaciones';document.querySelectorAll('.nb').forEach(b=>b.dataset.p===p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0);locPg();refresh();$('#page').focus({preventScroll:true});$('#sr').textContent='¿Dónde estamos?'}}
+})();
+</script>
+<style>.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}.lcard .lgr{font-weight:700;font-size:13px;opacity:.75;margin-bottom:4px}
+.lcard .lpl{display:flex;align-items:center;gap:6px;font-size:20px;font-weight:800;margin-bottom:4px}.lcard .lpl .i{color:#14b8a6;flex:none}.lcard.lnone .lpl{font-size:15px;font-weight:600}.lcard.lnone .lpl .i{color:inherit;opacity:.5}
+.lnt{margin-top:4px}.lold{margin-top:6px;color:#b45309}.lchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lchip{border:1px solid color-mix(in srgb,currentColor 18%,transparent);background:transparent;color:inherit;border-radius:999px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
+.lchip.on{background:#14b8a6;color:#fff;border-color:#14b8a6}.lhist{display:flex;flex-direction:column}.lh{display:flex;gap:10px;padding:7px 0;border-top:1px solid color-mix(in srgb,currentColor 9%,transparent)}.lh:first-child{border-top:0}
+@media(max-width:760px){.lgrid{grid-template-columns:1fr 1fr;gap:8px}.lcard .lpl{font-size:16px}}@media(max-width:380px){.lgrid{grid-template-columns:1fr}}</style>
 </body>
 </html>
