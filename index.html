@@ -1939,7 +1939,7 @@ helpStep=async function(id){const h=helps.find(x=>String(x.id)===String(id));if(
    ${m.message?`<p class="mmm">${esc(m.message)}</p>`:''}${m.place?`<div class="mmp">📍 ${esc(m.place)}</div>`:''}<div class="mmw">${esc(m.by_name||'Coordinación')} · ${hr(m.created_at||Date.now())}${test?' · PRUEBA':''}</div>
    <button class="mmb" onclick="momClose()">¡Vamos! 🙌</button><button id="momsnd" class="mmb s" onclick="momSound()" style="display:none">🔊 Tocá para escuchar</button></div>`;
   o.style.display='grid';fx(o.querySelector('canvas'),pr.fx);playSnd(m);try{navigator.vibrate&&navigator.vibrate([120,80,120,80,300])}catch(e){}
-  clearTimeout(closeT);closeT=setTimeout(momClose,35000);if(!test)markSeen(m.id)};
+  clearTimeout(closeT);closeT=setTimeout(momClose,25000);if(!test)markSeen(m.id)};
  window.momClose=function(){clearTimeout(closeT);stopSnd();cancelAnimationFrame(raf);const o=document.getElementById('momov');if(o){o.style.display='none';o.innerHTML=''}};
  // ---------- cartel en Inicio ----------
  function banner(){if(page!=='home'&&page!=='dashboard')return;const pg=$('#page');if(!pg)return;const old=pg.querySelector('.mombar');const m=window.curMom;
