@@ -1330,8 +1330,7 @@ function pwFields(id,mc,def){return`<div class="field"><label for="${id}">Contra
 /* ===== Novedades: historial de actualizaciones (la más nueva primero) ===== */
 const CHANGELOG=[
  {v:'2026-12-16e',f:'16 de diciembre',t:'Adiós al Grupo 10 y 11 años',it:[
-  ['🗑️','Grupo junto eliminado','El Grupo 10 y 11 años ya no aparece en ninguna parte de la página (Asistencia, Materiales, Dónde estoy, Cronograma…): quedan solo el Grupo 10 años y el Grupo 11 años.'],
-  ['👤','Alumnos sin grupo','Si quedó algún alumno del grupo viejo, los coordinadores lo ven en Asistencia (Grupo 10 o 11 años) con un botón para mandarlo a su grupo.']]},
+  ['🗑️','Grupo junto eliminado','El Grupo 10 y 11 años ya no aparece en ninguna parte de la página (Asistencia, Materiales, Dónde estoy, Cronograma…): quedan solo el Grupo 10 años y el Grupo 11 años.'],]},
  {v:'2026-12-16c',f:'16 de diciembre',t:'Excel de materiales',it:[
   ['📥','Descargar Excel','En Materiales hay un botón “Descargar Excel” con todo lo que hay, una hoja con lo que está roto o dañado, otra con lo que está en uso (quién lo tiene) y un resumen.']]},
  {v:'2026-12-16b',f:'16 de diciembre',t:'¿Dónde estamos?',it:[
@@ -1763,15 +1762,14 @@ helpStep=async function(id){const h=helps.find(x=>String(x.id)===String(id));if(
   for(let i=0;i<tpls.length;i++)if(tpls[i].sheet&&tpls[i].sheet.kind==='cron')tpls[i]=cr[j++]};
  fixT();
  if(LD.templates){const _t=LD.templates;LD.templates=async function(){await _t();fixT()}}
- if(LD.students){const _s=LD.students;LD.students=async function(){await _s();syncOld()}}
+ // 16/12: los alumnos que quedaron en el grupo viejo ya están cargados en sus grupos nuevos: se ignoran (quedan guardados en la base)
+ const dropOld=()=>{if(studs.some(x=>x.grp===OLD))studs=studs.filter(x=>x.grp!==OLD)};dropOld();
+ if(LD.students){const _s=LD.students;LD.students=async function(){await _s();dropOld();syncOld()}}
  // Asistencia: aviso para pasar a cada alumno del grupo viejo a su grupo nuevo
  window.grpMove=async function(id,g){const x=studs.find(s=>String(s.id)===String(id));if(!x||!can('editar_alumnos'))return;
   if(sb){const{data,error}=await sb.from('students').update({grp:g}).eq('id',x.id).select();if(error||!data||!data.length)return toast('No se pudo cambiar el grupo.','er');await loadT('students')}else{x.grp=g;syncOld()}
   log('Pasó a '+x.name+' al '+g);toast(x.name+' ahora está en el '+g+'.','ok');if(page==='attendance')go('attendance')};
- const _al=attList;attList=function(){syncOld();_al();if(att.grp!==N10&&att.grp!==N11||!can('editar_alumnos'))return;const el=$('#attOut');if(!el)return;
-  const L=studs.filter(x=>x.grp===OLD).sort((a,b)=>a.name.localeCompare(b.name,'es'));if(!L.length)return;
-  el.insertAdjacentHTML('afterbegin',`<div class="card" style="border:2px solid #f59e0b;margin-bottom:12px"><h3 style="margin:0 0 6px">${L.length===1?'Falta asignarle grupo a 1 alumno':'Falta asignarles grupo a '+L.length+' alumnos'}</h3><p class="sm" style="margin:0 0 10px">${L.length===1?'Estaba':'Estaban'} en el grupo que se eliminó. Tocá a qué grupo va cada uno:</p>
-   ${L.map(x=>`<div class="row" style="justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid color-mix(in srgb,currentColor 10%,transparent);flex-wrap:wrap"><span>${esc(x.name)}</span><span class="row" style="gap:6px"><button class="btn s sm" onclick="grpMove('${esc(String(x.id))}','${N10}')">10 años</button><button class="btn s sm" onclick="grpMove('${esc(String(x.id))}','${N11}')">11 años</button></span></div>`).join('')}</div>`)};
+ const _al=attList;attList=function(){syncOld();dropOld();_al()};
  })();
 </script>
 <script>

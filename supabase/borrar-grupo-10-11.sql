@@ -2,7 +2,7 @@
 -- Deja SOLO los grupos separados: "Grupo 10 años" y "Grupo 11 años".
 -- 1) Si falta alguno de los dos cronogramas separados, lo crea (el de 11 con su cronograma propio).
 -- 2) Recién ahí borra el cronograma viejo "Grupo 10 y 11 años".
--- No toca alumnos, asistencia ni ningún otro cronograma. Se puede ejecutar más de una vez.
+-- No toca alumnos, asistencia ni ningún otro cronograma (los alumnos viejos del grupo junto quedan guardados; la app los ignora). Se puede ejecutar más de una vez.
 
 do $$
 declare v_old record; v_cells jsonb := '{"3,1": "INICIACIÓN HOCKEY", "3,2": "INICIACIÓN BÁSQUET", "3,3": "TELA", "3,4": "DANZA", "3,5": "PATÍN", "5,1": "TEATRO", "5,2": "TALLER DE COCINA", "5,3": "INICIACIÓN FÚTBOL", "5,4": "INICIACIÓN VÓLEY", "5,5": "JUEGOS RECREATIVOS"}'::jsonb; v_n int;
@@ -35,7 +35,7 @@ begin
 
   select count(*) into v_n from public.students where grp = 'Grupo 10 y 11 años';
   if v_n > 0 then
-    raise notice 'Atención: todavía hay % alumno(s) sin grupo nuevo: %. Asignalos desde Asistencia › Grupo 10 años (aparecen arriba con dos botones).',
+    raise notice 'Quedan % alumno(s) viejos del grupo eliminado (%). Son duplicados: la app no los muestra ni los cuenta, y quedan guardados.',
       v_n, (select string_agg(name, ', ' order by name) from public.students where grp = 'Grupo 10 y 11 años');
   end if;
 end $$;
