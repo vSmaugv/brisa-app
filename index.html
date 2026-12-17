@@ -1329,8 +1329,11 @@ function pwFields(id,mc,def){return`<div class="field"><label for="${id}">Contra
 <script>
 /* ===== Novedades: historial de actualizaciones (la más nueva primero) ===== */
 const CHANGELOG=[
+ {v:'2026-12-17b',f:'17 de diciembre',t:'Asistencia libre para los profes',it:[
+  ['📅','Cualquier día','Los profes y monitores ahora pueden cargar, cambiar y borrar la asistencia de días anteriores: elegí la fecha arriba de la lista.'],
+  ['🧒','Alumnos','También pueden cargar, editar, mover y dar de baja alumnos.']]},
  {v:'2026-12-17a',f:'17 de diciembre',t:'Borrar una marca de asistencia',it:[
-  ['✕','Si te equivocaste','En Asistencia, al lado de cada alumno ya marcado aparece una ✕: tocala y la marca se borra (el alumno queda sin marcar). Los días anteriores solo los puede corregir coordinación.']]},
+  ['✕','Si te equivocaste','En Asistencia, al lado de cada alumno ya marcado aparece una ✕: tocala y la marca se borra (el alumno queda sin marcar). Funciona para cualquier día.']]},
  {v:'2026-12-16g',f:'16 de diciembre',t:'Guardias con más gente',it:[
   ['🛡️','Nuevos en la guardia','Se suman a la guardia de todos los grupos: Agustín los martes, Morena los miércoles y Paco los viernes.']]},
  {v:'2026-12-16f',f:'16 de diciembre',t:'Cronogramas nuevos',it:[
@@ -2052,5 +2055,24 @@ helpStep=async function(id){const h=helps.find(x=>String(x.id)===String(id));if(
  const _al=attList;attList=function(){const r=_al.apply(this,arguments);addX();return r};})();
 </script>
 <style>.seg .aclr,.mseg .aclr{border:0;background:transparent;color:#e11d48;font-weight:800;font-size:15px;padding:0 10px;cursor:pointer;border-left:1px solid color-mix(in srgb,currentColor 15%,transparent)}.seg .aclr:hover,.mseg .aclr:hover{background:color-mix(in srgb,#e11d48 10%,transparent)}</style>
+<script>
+/* 17/12 (b): profes y monitores manejan TODO lo de asistencia, también días anteriores. Necesita supabase/asistencia-profes.sql */
+(()=>{['PROFESOR','MONITOR'].forEach(r=>BASEP.editar_alumnos.includes(r)||BASEP.editar_alumnos.push(r));
+ const FALTA='Para modificar días anteriores, falta ejecutar supabase/asistencia-profes.sql en Supabase.';
+ const miss=e=>/mark_attendance_any|PGRST202|does not exist|Could not find/i.test(((e&&e.message)||'')+' '+((e&&e.code)||''));
+ const any=(id,day,k)=>sb.rpc('mark_attendance_any',{p_student:String(id),p_day:day,p_status:k});
+ window.markOne=async function(id,k){const prev=att.map[id],day=att.day;att.map[id]=k;attList();if(!sb)return;
+  let{error}=await sb.rpc('mark_attendance',{p_student:id,p_day:day,p_status:k});
+  if(error&&/anteriores|permiso/i.test(error.message||''))({error}=await any(id,day,k));
+  if(error){if(att.day===day){prev?att.map[id]=prev:delete att.map[id];attList()}Snd.play('error');toast(miss(error)?FALTA:'No se pudo guardar la asistencia.','er')}};
+ window.markAll=async function(){const L3=studs.filter(s=>s.grp===att.grp&&!att.map[s.id]);if(!L3.length)return toast('No hay alumnos sin marcar.');
+  if(sb){let{error}=await sb.rpc('mark_group',{p_grp:att.grp,p_day:att.day,p_status:'Presente'});
+   if(error){error=null;for(const x of L3){const r=await any(x.id,att.day,'Presente');if(r.error){error=r.error;break}}}
+   if(error){await loadT('attendance');attList();return toast(miss(error)?FALTA:'No se pudo marcar.','er')}
+   await loadT('attendance')}else L3.forEach(x=>att.map[x.id]='Presente');
+  log('Marcó presentes a los alumnos sin marcar de '+att.grp+(att.day!==today()?' ('+att.day+')':''));Snd.play('ok');toast('Los alumnos sin marcar quedaron presentes.','ok');attList()};
+ const _al=attList;attList=function(){const r=_al.apply(this,arguments);
+  document.querySelectorAll('#attOut p.muted').forEach(p=>{if(/Solo coordinación puede modificar/.test(p.textContent))p.textContent='P presente · A ausente · T tarde · J justificado · ✕ borra la marca. Podés elegir cualquier día para cargar o corregir la asistencia.'});return r}})();
+</script>
 </body>
 </html>

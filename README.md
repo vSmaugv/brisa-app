@@ -24,3 +24,4 @@ App web para el personal de la escuela de verano: alertas, materiales, asistenci
 - `supabase.js` (librería de Supabase, v2.75.1)
 - `emergenciainicio.mp3` y `emergencialarga.mp3` (sonidos del protocolo)
 - `supabase/asistencia-borrar.sql` — permite borrar una marca de asistencia (botón ✕ en Asistencia).
+- `supabase/asistencia-profes.sql` — profes y monitores manejan toda la asistencia (también días anteriores) y los alumnos.
