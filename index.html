@@ -1329,6 +1329,8 @@ function pwFields(id,mc,def){return`<div class="field"><label for="${id}">Contra
 <script>
 /* ===== Novedades: historial de actualizaciones (la más nueva primero) ===== */
 const CHANGELOG=[
+ {v:'2026-12-17a',f:'17 de diciembre',t:'Borrar una marca de asistencia',it:[
+  ['✕','Si te equivocaste','En Asistencia, al lado de cada alumno ya marcado aparece una ✕: tocala y la marca se borra (el alumno queda sin marcar). Los días anteriores solo los puede corregir coordinación.']]},
  {v:'2026-12-16g',f:'16 de diciembre',t:'Guardias con más gente',it:[
   ['🛡️','Nuevos en la guardia','Se suman a la guardia de todos los grupos: Agustín los martes, Morena los miércoles y Paco los viernes.']]},
  {v:'2026-12-16f',f:'16 de diciembre',t:'Cronogramas nuevos',it:[
@@ -2027,5 +2029,28 @@ helpStep=async function(id){const h=helps.find(x=>String(x.id)===String(id));if(
 .momact{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:2px solid #db2777;border-radius:14px;padding:10px 12px;margin-bottom:12px}.momact b{flex:1}
 .momcus{margin-top:12px}.momcus summary{cursor:pointer;font-weight:700;padding:6px 0}.moemo{display:flex;flex-wrap:wrap;gap:6px}.moemo button{font-size:24px;border:2px solid transparent;background:color-mix(in srgb,currentColor 6%,transparent);border-radius:12px;padding:4px 8px;cursor:pointer}.moemo button.on{border-color:#db2777}
 @media(max-width:420px){.momgrid{grid-template-columns:1fr}}</style>
+<script>
+/* 17/12: Asistencia › botón ✕ para borrar una marca hecha por error (deja al alumno "sin marcar"). Necesita supabase/asistencia-borrar.sql */
+(()=>{const busy={};
+ window.clearOne=async function(id){const prev=att.map[id];if(!prev||busy[id])return;const st=studs.find(x=>String(x.id)===String(id));
+  busy[id]=1;delete att.map[id];attList();
+  try{if(!sb){toast('Marca borrada.','ok');return}
+   let{data,error}=await sb.rpc('clear_attendance',{p_student:String(id),p_day:att.day});
+   if(error&&/clear_attendance|PGRST202|does not exist|Could not find/i.test((error.message||'')+' '+(error.code||''))){
+    // si todavía no se ejecutó el SQL, se intenta directo (funciona solo si la base lo permite)
+    const r=await sb.from('attendance').delete().eq('student_id',id).eq('day',att.day).select();
+    error=r.error||(r.data&&r.data.length?null:{message:'falta-sql'})}
+   if(error){att.map[id]=prev;attList();Snd.play('error');
+    toast(/anteriores/.test(error.message||'')?'Solo coordinación puede modificar días anteriores.':error.message==='falta-sql'?'Para borrar marcas, falta ejecutar supabase/asistencia-borrar.sql en Supabase.':'No se pudo borrar la marca.','er');return}
+   log('Borró la marca «'+prev+'» de '+(st?st.name:'un alumno')+' ('+att.day+')');toast('Marca borrada: '+(st?st.name:'el alumno')+' quedó sin marcar.','ok')}
+  finally{delete busy[id]}};
+ const idOf=b=>{const m=/markOne\('([^']+)'/.exec(b.getAttribute('onclick')||'');return m&&m[1]};
+ const addX=()=>{const out=$('#attOut');if(!out)return;
+  out.querySelectorAll('.seg,.mseg').forEach(g=>{if(g.querySelector('.aclr'))return;const b=g.querySelector('button[onclick^="markOne"]');const id=b&&idOf(b);if(!id||!att.map[id])return;
+   const x=document.createElement('button');x.className='aclr';x.type='button';x.title='Borrar la marca';x.setAttribute('aria-label','Borrar la marca de asistencia');x.textContent='✕';x.onclick=()=>clearOne(id);
+   const ed=g.querySelector('.med');ed?g.insertBefore(x,ed):g.append(x)})};
+ const _al=attList;attList=function(){const r=_al.apply(this,arguments);addX();return r};})();
+</script>
+<style>.seg .aclr,.mseg .aclr{border:0;background:transparent;color:#e11d48;font-weight:800;font-size:15px;padding:0 10px;cursor:pointer;border-left:1px solid color-mix(in srgb,currentColor 15%,transparent)}.seg .aclr:hover,.mseg .aclr:hover{background:color-mix(in srgb,#e11d48 10%,transparent)}</style>
 </body>
 </html>
