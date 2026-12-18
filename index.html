@@ -1329,6 +1329,8 @@ function pwFields(id,mc,def){return`<div class="field"><label for="${id}">Contra
 <script>
 /* ===== Novedades: historial de actualizaciones (la más nueva primero) ===== */
 const CHANGELOG=[
+ {v:'2026-12-18a',f:'18 de diciembre',t:'Arreglo para iPhone',it:[
+  ['📱','Se ve la parte de arriba','En los iPhone con la app instalada, la barra de arriba (tu nombre, buscar y tu foto) quedaba tapada por la hora y la batería. Ya está corregido.']]},
  {v:'2026-12-17b',f:'17 de diciembre',t:'Asistencia libre para los profes',it:[
   ['📅','Cualquier día','Los profes y monitores ahora pueden cargar, cambiar y borrar la asistencia de días anteriores: elegí la fecha arriba de la lista.'],
   ['🧒','Alumnos','También pueden cargar, editar, mover y dar de baja alumnos.']]},
@@ -2074,5 +2076,15 @@ helpStep=async function(id){const h=helps.find(x=>String(x.id)===String(id));if(
  const _al=attList;attList=function(){const r=_al.apply(this,arguments);
   document.querySelectorAll('#attOut p.muted').forEach(p=>{if(/Solo coordinación puede modificar/.test(p.textContent))p.textContent='P presente · A ausente · T tarde · J justificado · ✕ borra la marca. Podés elegir cualquier día para cargar o corregir la asistencia.'});return r}})();
 </script>
+<style>
+/* 18/12: iPhone con muesca / Dynamic Island: dejar libre la barra de la hora (app instalada). En compu y Android no cambia nada. */
+body .top{border-top:env(safe-area-inset-top,0px) solid var(--bg)!important}
+body .mb,body .uo{padding-top:max(16px,calc(env(safe-area-inset-top,0px) + 10px))!important}
+body .lock,body #pingov{padding-top:max(20px,calc(env(safe-area-inset-top,0px) + 10px))!important}
+body #momov{padding-top:max(24px,calc(env(safe-area-inset-top,0px) + 10px))!important}
+body .conn{padding-top:max(8px,calc(env(safe-area-inset-top,0px) + 4px))!important}
+body .bellp{top:calc(62px + env(safe-area-inset-top,0px))!important}
+body.ed::after{top:calc(10px + env(safe-area-inset-top,0px))}
+</style>
 </body>
 </html>
