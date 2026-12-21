@@ -1329,6 +1329,9 @@ function pwFields(id,mc,def){return`<div class="field"><label for="${id}">Contra
 <script>
 /* ===== Novedades: historial de actualizaciones (la más nueva primero) ===== */
 const CHANGELOG=[
+ {v:'2026-12-21c',f:'21 de diciembre',t:'Arreglo del menú «Más»',it:[
+  ['🛠','Menú «Más» en el celular','Se volvió a ver en grilla (había quedado un ícono por fila).'],
+  ['🧪','Laboratorio DEV','Nuevo botón para probar el llamado a los encargados de material.']]},
  {v:'2026-12-21b',f:'21 de diciembre',t:'Pedir material',it:[
   ['📦','Pedí material desde la app','Nuevo botón «Pedir material» en Inicio y en Materiales: elegís qué material, cuántos, dónde, para cuándo y para qué profe.'],
   ['🔔','Les suena a los encargados','Al enviarlo les suena el celular a los encargados de material, aunque tengan la app cerrada.'],
@@ -2162,9 +2165,9 @@ body.ed::after{top:calc(10px + env(safe-area-inset-top,0px))}
  function card(r){const[c,e]=ST[r.status]||['#6b7280','•'],open=OPEN.includes(r.status),mine=String(r.by_id)===String(uid),h=matCan(),b=busy[r.id]?'disabled':'';
   const acts=open&&h?(r.status==='Pendiente'?`<button class="btn sm" ${b} onclick="matStep('${r.id}','En camino')">🚶 Lo llevo yo</button>`:'')+`<button class="btn sm" ${b} onclick="matStep('${r.id}','Entregado')">✅ Entregado</button><button class="btn s sm" ${b} onclick="matStep('${r.id}','No hay')">🚫 No hay</button>`+(mine?`<button class="btn s sm" ${b} onclick="matStep('${r.id}','Cancelado')">Cancelar</button>`:'')
    :open&&mine&&r.status==='Pendiente'?`<button class="btn s sm" ${b} onclick="matStep('${r.id}','Cancelado')">Cancelar pedido</button>`:'';
-  return`<div class="card mrq ${open?'':'mdone'}" style="--mc:${c}"><div class="mrh"><div class="mrt">${esc(r.qty+' × '+r.item_name)}</div><span class="mrs">${e} ${esc(r.status)}</span></div>
-   <div class="mrd"><span>📍 ${esc(r.place||'—')}</span><span>⏰ ${esc(r.needed||'Ahora')}</span><span>👤 ${esc(r.teacher||r.by_name||'')}</span></div>
-   ${r.note?`<div class="mrn">📝 ${esc(r.note)}</div>`:''}
+  return`<div class="card pmcard ${open?'':'pmdone'}" style="--mc:${c}"><div class="pmh"><div class="pmt">${esc(r.qty+' × '+r.item_name)}</div><span class="pms">${e} ${esc(r.status)}</span></div>
+   <div class="pmd"><span>📍 ${esc(r.place||'—')}</span><span>⏰ ${esc(r.needed||'Ahora')}</span><span>👤 ${esc(r.teacher||r.by_name||'')}</span></div>
+   ${r.note?`<div class="pmn">📝 ${esc(r.note)}</div>`:''}
    <div class="sm muted">Pedido por ${esc(r.by_name||'')} · ${ago(r.created_at)}${r.handled_name&&r.status!=='Pendiente'?` · ${r.status==='En camino'?'lo lleva':r.status==='Cancelado'?'canceló':'atendió'} ${esc(r.handled_name)}`:''}${r.moved?' · salida anotada en el inventario':''}</div>
    ${acts?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">${acts}</div>`:''}</div>`}
  function draw(){if(page!=='pedidosmat')return;const h=matCan(),base=h?reqs:reqs.filter(r=>String(r.by_id)===String(uid)),op=base.filter(r=>OPEN.includes(r.status)),
@@ -2172,19 +2175,37 @@ body.ed::after{top:calc(10px + env(safe-area-inset-top,0px))}
   out(head('Pedidos de material',h?'Lo que piden los profes. Te suena cuando llega uno nuevo.':'Tus pedidos de material y cómo van.',`<button class="btn" onclick="matReqModal()">${ic('box')} Pedir material</button>`)+
    (noTable?`<div class="card"><p class="muted">${FALTA}</p></div>`:'')+
    `<div class="row" style="gap:8px;margin-bottom:12px"><button class="lchip ${filt==='open'?'on':''}" onclick="matFilt('open')">Abiertos (${op.length})</button><button class="lchip ${filt==='all'?'on':''}" onclick="matFilt('all')">Últimos 3 días</button></div>`+
-   (list.length?`<div class="mgrid">${list.map(card).join('')}</div>`:`<div class="card">${emptyBox('box',filt==='open'?(h?'No hay pedidos abiertos.':'No tenés pedidos abiertos.'):'No hay pedidos en los últimos días.')}</div>`))}
+   (list.length?`<div class="pmgrid">${list.map(card).join('')}</div>`:`<div class="card">${emptyBox('box',filt==='open'?(h?'No hay pedidos abiertos.':'No tenés pedidos abiertos.'):'No hay pedidos en los últimos días.')}</div>`))}
  window.matFilt=f=>{filt=f;draw()};
  window.matPg=async function(){draw();if(sb&&!loaded){await load();draw()}};
  PN.pedidosmat='Pedidos de material';SC.pedidosmat='#d97706';
  {const i=NAV.findIndex(n=>n[0]==='inventory');if(!NAV.some(n=>n[0]==='pedidosmat'))NAV.splice(i<0?NAV.length:i+1,0,['pedidosmat','Pedidos de material','box'])}
  {const _g=go;go=function(p){if(p!=='pedidosmat')return _g(p);page='pedidosmat';document.querySelectorAll('.nb').forEach(b=>b.dataset.p===p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0);matPg();refresh();$('#page').focus({preventScroll:true});$('#sr').textContent='Pedidos de material'}}
+ /* Laboratorio DEV › Conectados: probar el llamado a los encargados de material */
+ const TMSG='3 × Pelotas de vóley\n📍 Cancha de vóley\n⏰ Ahora\n👤 Profe de prueba\n📝 Que estén infladas';
+ window.matTest=async function(){pingShow({id:'test-'+Date.now(),kind:'material',message:TMSG,by_name:'Profe de prueba',created_at:Date.now(),test:1},true);
+  if(!('Notification' in window)||!navigator.serviceWorker)return toast('Este navegador no muestra notificaciones; en el celular de los encargados sí, si las activaron.','');
+  let pm=Notification.permission;if(pm==='default'){try{pm=await Notification.requestPermission()}catch(e){}}
+  if(pm!=='granted')return toast('Para ver también la notificación de prueba, activá las notificaciones de Brisa en este dispositivo.','er');
+  try{const r=await navigator.serviceWorker.ready;await r.showNotification('📦 Piden material',{body:TMSG.replace(/\n/g,' · ')+' — pide Profe de prueba',tag:'llamado-prueba-mat',icon:'icon-192.png',badge:'icon-192.png',requireInteraction:true,renotify:true,vibrate:[700,200,700,200,700]})}catch(e){toast('No se pudo mostrar la notificación de prueba.','er')}};
+ window.matTestReal=async function(){if(!sb)return toast('Solo funciona con la app conectada.','er');
+  const n=(window.onlTeam||[]).filter(t=>t.role==='ENCARGADO_MATERIAL').length;
+  if(!confirm('¿Hacer sonar de verdad el celular de los encargados de material'+(n?' ('+n+' conectado'+(n>1?'s':'')+' ahora)':'')+' y de los otros desarrolladores?\n\nLes llega un pedido de PRUEBA, que queda cancelado al instante.'))return;
+  const b=$('#mtreal');if(b)b.disabled=true;
+  try{const{data,error}=await sb.rpc('request_material',{p_item_id:'',p_item_name:'PRUEBA (no hace falta llevar nada)',p_qty:1,p_place:'Laboratorio DEV',p_needed:'Ahora',p_teacher:user.name,p_note:'Es solo una prueba del llamado.'});
+   if(error)return toast(miss(error)?FALTA:error.message,'er');
+   await sb.rpc('material_request_step',{p_id:data,p_status:'Cancelado',p_moved:false});await load();
+   log('Probó el llamado a los encargados de material');Snd.play('ok');toast('Listo: les sonó a los encargados de material (el pedido de prueba quedó cancelado).','ok')}
+  finally{setTimeout(()=>{const b=$('#mtreal');if(b)b.disabled=false},8000)}};
+ {const _dv=window.dvOnline;if(_dv)window.dvOnline=()=>_dv()+`<div style="grid-column:1/-1">${dsec('📦 Llamado a los encargados de material',`<p class="muted sm">Así les llega a los encargados de material (y a los desarrolladores) cuando un profe toca «Pedir material»: suena fuerte, vibra y aparece el pedido en pantalla hasta que tocan «Ver el pedido». Con la app cerrada les llega una notificación.</p>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn s" onclick="matTest()">👀 Probar cómo les sale (con notificación)</button><button class="btn" id="mtreal" style="background:#d97706" onclick="matTestReal()">📦 Hacerles sonar el celular (prueba real)</button></div>`)}</div>`}
  /* botón también arriba de Materiales */
- if(typeof invPg==='function'){const _ip=invPg;invPg=function(){const r=_ip.apply(this,arguments);try{const h=document.querySelector('#page .head');if(h&&!h.querySelector('.mrqbtn')){const b=document.createElement('button');b.className='btn s mrqbtn';b.type='button';b.innerHTML=ic('box')+' Pedir material';b.onclick=()=>matReqModal();const a=h.lastElementChild&&h.lastElementChild!==h.firstElementChild?h.lastElementChild:null;if(a&&a.tagName==='BUTTON'){const w=document.createElement('div');w.className='row';w.style.cssText='gap:8px;flex-wrap:wrap';a.replaceWith(w);w.append(b,a)}else h.append(b)}}catch(e){}return r}}
+ if(typeof invPg==='function'){const _ip=invPg;invPg=function(){const r=_ip.apply(this,arguments);try{const h=document.querySelector('#page .head');if(h&&!h.querySelector('.pmbtn')){const b=document.createElement('button');b.className='btn s pmbtn';b.type='button';b.innerHTML=ic('box')+' Pedir material';b.onclick=()=>matReqModal();const a=h.lastElementChild&&h.lastElementChild!==h.firstElementChild?h.lastElementChild:null;if(a&&a.tagName==='BUTTON'){const w=document.createElement('div');w.className='row';w.style.cssText='gap:8px;flex-wrap:wrap';a.replaceWith(w);w.append(b,a)}else h.append(b)}}catch(e){}return r}}
 })();
 </script>
-<style>.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}.mrq{border-left:0;box-shadow:inset 4px 0 0 var(--mc)}.mrq.mdone{opacity:.7}
-.mrh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}.mrt{font-size:19px;font-weight:800;line-height:1.25}.mrs{flex:none;font-size:12px;font-weight:800;color:var(--mc);background:color-mix(in srgb,var(--mc) 13%,transparent);padding:4px 10px;border-radius:999px;white-space:nowrap}
-.mrd{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;font-weight:600;margin-bottom:6px}.mrn{font-size:14px;margin-bottom:6px}
+<style>.pmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}.pmcard{border-left:0;box-shadow:inset 4px 0 0 var(--mc)}.pmcard.pmdone{opacity:.7}
+.pmh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}.pmt{font-size:19px;font-weight:800;line-height:1.25}.pms{flex:none;font-size:12px;font-weight:800;color:var(--mc);background:color-mix(in srgb,var(--mc) 13%,transparent);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.pmd{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;font-weight:600;margin-bottom:6px}.pmn{font-size:14px;margin-bottom:6px}
 #pingov .pgmat .pgm{white-space:pre-line;text-align:left;font-size:20px;line-height:1.5}</style>
 </body>
 </html>
