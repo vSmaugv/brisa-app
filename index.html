@@ -1329,6 +1329,8 @@ function pwFields(id,mc,def){return`<div class="field"><label for="${id}">Contra
 <script>
 /* ===== Novedades: historial de actualizaciones (la más nueva primero) ===== */
 const CHANGELOG=[
+ {v:'2026-12-21a',f:'21 de diciembre',t:'Nuevos lugares',it:[
+  ['📍','¿Dónde estamos?','Se agregaron los botones rápidos «Salón Cacheuta» y «Vizcachera».']]},
  {v:'2026-12-18a',f:'18 de diciembre',t:'Arreglo para iPhone',it:[
   ['📱','Se ve la parte de arriba','En los iPhone con la app instalada, la barra de arriba (tu nombre, buscar y tu foto) quedaba tapada por la hora y la batería. Ya está corregido.']]},
  {v:'2026-12-17b',f:'17 de diciembre',t:'Asistencia libre para los profes',it:[
@@ -1787,7 +1789,7 @@ helpStep=async function(id){const h=helps.find(x=>String(x.id)===String(id));if(
 </script>
 <script>
 /* 16/12: ¿Dónde estamos? — cada profe avisa en qué lugar del club está con su grupo. Necesita supabase/ubicaciones.sql */
-(()=>{const PL=['Pileta grande','Pileta chica','Cancha de fútbol','Cancha de básquet','Cancha de vóley','Cancha de hockey','Gimnasio','SUM','Quincho','Comedor','Parque / arboleda','Enfermería','Vestuarios','Entrada'];
+(()=>{const PL=['Pileta grande','Pileta chica','Cancha de fútbol','Cancha de básquet','Cancha de vóley','Cancha de hockey','Gimnasio','SUM','Quincho','Comedor','Parque / arboleda','Enfermería','Vestuarios','Entrada','Salón Cacheuta','Vizcachera'];
  let locs=[],ch=null,chUid=null,chBad=0,loaded=false,noTable=false;
  const day0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
  const hr=d=>new Date(d).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});
