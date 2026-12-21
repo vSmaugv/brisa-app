@@ -25,3 +25,4 @@ App web para el personal de la escuela de verano: alertas, materiales, asistenci
 - `emergenciainicio.mp3` y `emergencialarga.mp3` (sonidos del protocolo)
 - `supabase/asistencia-borrar.sql` — permite borrar una marca de asistencia (botón ✕ en Asistencia).
 - `supabase/asistencia-profes.sql` — profes y monitores manejan toda la asistencia (también días anteriores) y los alumnos.
+- `supabase/pedidos-material.sql` — botón «Pedir material»: les suena a los encargados de material y queda anotado en «Pedidos de material» (después, volver a desplegar `send-push`).

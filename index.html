@@ -1061,7 +1061,7 @@ setInterval(()=>{const e=document.getElementById('nowc');if(e&&page==='home')e.i
 /* --- Accesos rápidos según el rol --- */
 function quick(){const q=[['help','Pedir ayuda',"helpModal()",'d']];
  if(canAtt())q.push(['check','Tomar asistencia',"go('attendance')",'']);
- q.push(['swap','Sacar o devolver material',"movModal()",'']);
+ q.push(['swap','Sacar o devolver material',"movModal()",'']);if(window.matReqModal)q.push(['box','Pedir material',"matReqModal()",'']);if(window.matCan&&matCan()&&window.matOpen&&matOpen().length)q.unshift(['box','Pedidos de material ('+matOpen().length+')',"go('pedidosmat')",'d']);
  if(can('publicar_avisos'))q.push(['mega','Publicar aviso',"newsModal()",'']);if(can('activar_protocolo'))q.push(['alert','Protocolo',"protoModal()",'d']);if(window.locMine&&locMine())q.splice(1,0,['pin','Dónde estoy',"locModal()",'']);if(window.canMom&&canMom())q.push(['party','Momentos',"momModal()",'']);if(window.canDoc&&canDoc())q.push(['heart','Llamar a la doctora',"docModal()",'d']);
  if(isSup()&&pend().length)q.unshift(['bell','Atender ('+pend().length+')',"go('help')",'d']);
  q.push(['bug','Reportar un problema',"fbModal()",'']);
@@ -1137,7 +1137,7 @@ function mobileHome(){const h=new Date().getHours(),g=h<6?'Buenas noches':h<13?'
  let stc;if(U.length)stc=`<button class="mstat bad" onclick="go('help')"><span class="msi">${ic('alert')}</span><span><b>${U.length} urgente${U.length>1?'s':''} sin atender</b><small>Tocá para atender ahora</small></span></button>`;
  else if(P.length)stc=`<button class="mstat warn" onclick="go('help')"><span class="msi">${ic('bell')}</span><span><b>${P.length} solicitud${P.length>1?'es':''} ${isSup()?'esperando':'tuya'+(P.length>1?'s':'')+' pendiente'+(P.length>1?'s':'')}</b><small>${isSup()?'Tocá para verlas':'Ya le llegó a coordinación'}</small></span></button>`;
  else stc=`<div class="mstat ok"><span class="msi">${ic('check')}</span><span><b>Todo en calma</b><small>No hay solicitudes pendientes</small></span></div>`;
- const q=[];if(isSup()&&pend().length)q.push(['bell','Atender',"go('help')",'#ef4444']);if(canAtt())q.push(['check','Asistencia',"go('attendance')",'#22c55e']);q.push(['swap','Sacar / devolver',"movModal()",'#0ea5e9']);if(isMat())q.push(['box','Materiales',"go('inventory')",'#f59e0b']);if(can('publicar_avisos'))q.push(['mega','Publicar aviso',"newsModal()",'#f97316']);q.push(['mega','Avisos',"go('news')",'#f97316']);if(can('activar_protocolo'))q.push(['alert','Protocolo',"protoModal()",'#b91c1c']);if(window.canDoc&&canDoc())q.splice(1,0,['heart','Llamar a la doctora',"docModal()",'#e11d48']);if(window.locMine&&locMine())q.splice(1,0,['pin','Dónde estoy',"locModal()",'#14b8a6']);if(window.canMom&&canMom())q.push(['party','Momentos',"momModal()",'#db2777']);
+ const q=[];if(isSup()&&pend().length)q.push(['bell','Atender',"go('help')",'#ef4444']);if(canAtt())q.push(['check','Asistencia',"go('attendance')",'#22c55e']);q.push(['swap','Sacar / devolver',"movModal()",'#0ea5e9']);if(window.matReqModal)q.push(['box','Pedir material',"matReqModal()",'#d97706']);if(window.matCan&&matCan()&&window.matOpen&&matOpen().length)q.unshift(['box','Pedidos ('+matOpen().length+')',"go('pedidosmat')",'#d97706']);if(isMat())q.push(['box','Materiales',"go('inventory')",'#f59e0b']);if(can('publicar_avisos'))q.push(['mega','Publicar aviso',"newsModal()",'#f97316']);q.push(['mega','Avisos',"go('news')",'#f97316']);if(can('activar_protocolo'))q.push(['alert','Protocolo',"protoModal()",'#b91c1c']);if(window.canDoc&&canDoc())q.splice(1,0,['heart','Llamar a la doctora',"docModal()",'#e11d48']);if(window.locMine&&locMine())q.splice(1,0,['pin','Dónde estoy',"locModal()",'#14b8a6']);if(window.canMom&&canMom())q.push(['party','Momentos',"momModal()",'#db2777']);
  const seen=new Set(),qq=q.filter(x=>!seen.has(x[1])&&seen.add(x[1])).slice(0,6);
  let w='';if(isSup()){const o=helps.filter(x=>x.st!=='Resuelta').slice(0,3);if(o.length)w+=`<div class="msec"><span>Solicitudes abiertas</span><button onclick="go('help')">Ver todas</button></div><div class="mlistc">${o.map(x=>`<button class="mrow" onclick="go('help')"><span class="mrt"><b>${esc(x.type)} <span class="pill ${x.pri==='Urgente'?'r':'b'}">${x.pri}</span></b><small class="muted">${esc(x.who)} · hace ${ago2(x.at)}</small></span></button>`).join('')}</div>`}
  if(isMat()){const l=items.filter(i=>i.total&&i.avail/i.total<=.3).slice(0,3);if(l.length)w+=`<div class="msec"><span>Stock bajo</span><button onclick="go('inventory')">Ver</button></div><div class="mlistc">${l.map(i=>`<div class="mrow"><span class="mrt"><b>${esc(i.name)}</b><small class="muted">quedan ${i.avail} de ${i.total}</small></span></div>`).join('')}</div>`}
@@ -1329,6 +1329,10 @@ function pwFields(id,mc,def){return`<div class="field"><label for="${id}">Contra
 <script>
 /* ===== Novedades: historial de actualizaciones (la más nueva primero) ===== */
 const CHANGELOG=[
+ {v:'2026-12-21b',f:'21 de diciembre',t:'Pedir material',it:[
+  ['📦','Pedí material desde la app','Nuevo botón «Pedir material» en Inicio y en Materiales: elegís qué material, cuántos, dónde, para cuándo y para qué profe.'],
+  ['🔔','Les suena a los encargados','Al enviarlo les suena el celular a los encargados de material, aunque tengan la app cerrada.'],
+  ['📝','Queda anotado','En la pestaña «Pedidos de material» ves cómo va tu pedido: Pendiente, En camino o Entregado. Cuando lo entregan, la salida se anota sola en el inventario.']]},
  {v:'2026-12-21a',f:'21 de diciembre',t:'Nuevos lugares',it:[
   ['📍','¿Dónde estamos?','Se agregaron los botones rápidos «Salón Cacheuta» y «Vizcachera».']]},
  {v:'2026-12-18a',f:'18 de diciembre',t:'Arreglo para iPhone',it:[
@@ -1660,24 +1664,25 @@ helpStep=async function(id){const h=helps.find(x=>String(x.id)===String(id));if(
  const docShort=m=>{const t=String(m||'').replace(/\s+/g,' ').trim();return t.length>170?t.slice(0,170)+'… (abrí Brisa para leer todo)':(t||'Abrí Brisa ahora.')};
  window.pingShow=function(r,test){if(!r||shown[r.id]&&!test)return;shown[r.id]=1;cur=r;
   let o=document.getElementById('pingov');if(!o){o=document.createElement('div');o.id='pingov';o.setAttribute('role','alertdialog');o.setAttribute('aria-modal','true');document.body.append(o)}
-  if(r.kind==='medico'){o.innerHTML=`<div class="pgc pgdoc"><div class="pgi">🩺</div><h2>Coordinación te necesita</h2><div class="pgm pglong">${esc(r.message||'Abrí Brisa ahora.')}</div><p class="pgw">${esc(r.by_name||'Coordinación')} · ${hr(r.created_at||Date.now())}${test?' · <b>PRUEBA</b>':''}</p><button class="btn" id="pgok" onclick="pingAck()">👍 Ya lo leí</button></div>`}
+  if(r.kind==='material'){o.innerHTML=`<div class="pgc pgmat"><div class="pgi">📦</div><h2>Piden material</h2><div class="pgm pglong">${esc(r.message||'Abrí Brisa para ver el pedido.')}</div><p class="pgw">Lo pide ${esc(r.by_name||'un profe')} · ${hr(r.created_at||Date.now())}${test?' · <b>PRUEBA</b>':''}</p><button class="btn" id="pgok" onclick="pingAck()">📦 Ver el pedido</button></div>`}
+  else if(r.kind==='medico'){o.innerHTML=`<div class="pgc pgdoc"><div class="pgi">🩺</div><h2>Coordinación te necesita</h2><div class="pgm pglong">${esc(r.message||'Abrí Brisa ahora.')}</div><p class="pgw">${esc(r.by_name||'Coordinación')} · ${hr(r.created_at||Date.now())}${test?' · <b>PRUEBA</b>':''}</p><button class="btn" id="pgok" onclick="pingAck()">👍 Ya lo leí</button></div>`}
   else o.innerHTML=`<div class="pgc"><div class="pgi">📣</div><h2>${r.to_user?'Coordinación te llama':'Coordinación los llama'}</h2><p class="pgm">${r.message?esc(r.message):(r.to_user?'Mirá la app Brisa ahora.':'Miren la app Brisa ahora.')}</p><p class="pgw">${esc(r.by_name||'Coordinación')} · ${hr(r.created_at||Date.now())}${test?' · <b>PRUEBA</b>':''}</p><button class="btn" id="pgok" onclick="pingAck()">👍 Ya la miré</button></div>`;
   o.style.display='grid';soundOn();setTimeout(()=>{const b=document.getElementById('pgok');b&&b.focus()},50);
-  if(document.visibilityState!=='visible'&&typeof sysNotify==='function')if(r.kind==='medico')sysNotify('🩺 Coordinación te necesita',docShort(r.message),'llamado-'+r.id,true);else sysNotify(r.to_user?'📣 Coordinación te llama':'📣 Coordinación los llama',r.message||(r.to_user?'Abrí Brisa ahora.':'Abran Brisa ahora.'),'llamado-'+r.id,true)};
- window.pingAck=async function(){const r=cur;cur=null;soundOff();const o=document.getElementById('pingov');if(o)o.style.display='none';
+  if(document.visibilityState!=='visible'&&typeof sysNotify==='function')if(r.kind==='material')sysNotify('📦 Piden material',docShort(String(r.message||'').replace(/\s*\n\s*/g,' · ')),'llamado-'+r.id,true);else if(r.kind==='medico')sysNotify('🩺 Coordinación te necesita',docShort(r.message),'llamado-'+r.id,true);else sysNotify(r.to_user?'📣 Coordinación te llama':'📣 Coordinación los llama',r.message||(r.to_user?'Abrí Brisa ahora.':'Abran Brisa ahora.'),'llamado-'+r.id,true)};
+ window.pingAck=async function(){const r=cur;cur=null;soundOff();const o=document.getElementById('pingov');if(o)o.style.display='none';if(r&&r.kind==='material'&&!r.test)setTimeout(()=>go('pedidosmat'),0);
   if(!r||r.test||!sb||String(r.id).startsWith('test'))return;
-  try{const{error}=await sb.rpc('ack_ping',{p_id:r.id});if(error)throw error;toast(r.kind==='medico'?'Avisaste que ya lo leíste.':'Avisaste que ya miraste la app.','ok')}catch(e){toast('No se pudo avisar que la miraste. Igual ya podés usar la app.','er')}};
+  try{const{error}=await sb.rpc('ack_ping',{p_id:r.id});if(error)throw error;toast(r.kind==='medico'||r.kind==='material'?'Avisaste que ya lo leíste.':'Avisaste que ya miraste la app.','ok')}catch(e){toast('No se pudo avisar que la miraste. Igual ya podés usar la app.','er')}};
  async function catchUp(){if(!sb||!uid||!user)return;try{
   const{data,error}=await sb.from('pings').select('*').gt('created_at',new Date(Date.now()-15*60000).toISOString()).order('created_at',{ascending:false}).limit(5);if(error||!data)return;
   const mineL=data.filter(mine);if(!mineL.length)return;
   const{data:ak}=await sb.from('ping_acks').select('ping_id').eq('user_id',uid).in('ping_id',mineL.map(x=>x.id));
   const done=new Set((ak||[]).map(x=>String(x.ping_id)));const p=mineL.find(x=>!done.has(String(x.id)));if(p&&!cur)pingShow(p)}catch(e){}}
- async function loadLast(){if(!sb)return;try{const q=await sb.from('pings').select('*').order('created_at',{ascending:false}).limit(25);last=(q.data||[]).find(x=>x.kind!=='medico')||null;
+ async function loadLast(){if(!sb)return;try{const q=await sb.from('pings').select('*').order('created_at',{ascending:false}).limit(25);last=(q.data||[]).find(x=>x.kind!=='medico'&&x.kind!=='material')||null;
   try{const d=await sb.from('pings').select('*').eq('kind','medico').order('created_at',{ascending:false}).limit(1);lastDoc=!d.error&&d.data&&d.data[0]||null;
    if(lastDoc){const{data:da}=await sb.from('ping_acks').select('*').eq('ping_id',lastDoc.id).order('at');docAcks=da||[]}else docAcks=[]}catch(e){}
   if(last){const{data:a}=await sb.from('ping_acks').select('*').eq('ping_id',last.id).order('at');lastAcks=a||[]}else lastAcks=[]}catch(e){}if(page==='dev'&&devTab==='online'){callRender();docRender()}}
  function onIns(p){const t=p.table,n=p.new||{};
-  if(t==='pings'){if(mine(n)&&!cur)pingShow(n);if(n.kind==='medico'&&canDoc()){lastDoc=n;docAcks=[];docRender()}if(isDev()){if(n.kind==='medico'){}else{last=n;lastAcks=[];if(page==='dev'&&devTab==='online')callRender()}}}
+  if(t==='pings'){if(mine(n)&&!cur)pingShow(n);if(n.kind==='medico'&&canDoc()){lastDoc=n;docAcks=[];docRender()}if(isDev()){if(n.kind==='medico'||n.kind==='material'){}else{last=n;lastAcks=[];if(page==='dev'&&devTab==='online')callRender()}}}
   if(t==='ping_acks'&&lastDoc&&String(n.ping_id)===String(lastDoc.id)&&!docAcks.some(a=>String(a.user_id)===String(n.user_id))){docAcks.push(n);docRender()}
   if(t==='ping_acks'&&last&&String(n.ping_id)===String(last.id)&&!lastAcks.some(a=>String(a.user_id)===String(n.user_id))){lastAcks.push(n);if(page==='dev'&&devTab==='online')callRender()}}
  function pingChanStart(){pcUid=uid;pcBad=0;pc=sb.channel('llamados-'+Date.now()).on('postgres_changes',{event:'INSERT',schema:'public',table:'pings'},onIns).on('postgres_changes',{event:'INSERT',schema:'public',table:'ping_acks'},onIns).subscribe();catchUp();if(isDev()||canDoc())loadLast()}
@@ -1789,7 +1794,7 @@ helpStep=async function(id){const h=helps.find(x=>String(x.id)===String(id));if(
 </script>
 <script>
 /* 16/12: ¿Dónde estamos? — cada profe avisa en qué lugar del club está con su grupo. Necesita supabase/ubicaciones.sql */
-(()=>{const PL=['Pileta grande','Pileta chica','Cancha de fútbol','Cancha de básquet','Cancha de vóley','Cancha de hockey','Gimnasio','SUM','Quincho','Comedor','Parque / arboleda','Enfermería','Vestuarios','Entrada','Salón Cacheuta','Vizcachera'];
+(()=>{const PL=window.LOC_PL=['Pileta grande','Pileta chica','Cancha de fútbol','Cancha de básquet','Cancha de vóley','Cancha de hockey','Gimnasio','SUM','Quincho','Comedor','Parque / arboleda','Enfermería','Vestuarios','Entrada','Salón Cacheuta','Vizcachera'];
  let locs=[],ch=null,chUid=null,chBad=0,loaded=false,noTable=false;
  const day0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
  const hr=d=>new Date(d).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});
@@ -2088,5 +2093,98 @@ body .conn{padding-top:max(8px,calc(env(safe-area-inset-top,0px) + 4px))!importa
 body .bellp{top:calc(62px + env(safe-area-inset-top,0px))!important}
 body.ed::after{top:calc(10px + env(safe-area-inset-top,0px))}
 </style>
+<script>
+/* 21/12: Pedir material — un profe pide material (qué, cuántos, dónde, para cuándo, qué profe); les suena a los encargados de material y a los desarrolladores, y queda anotado en "Pedidos de material". Necesita supabase/pedidos-material.sql */
+(()=>{let reqs=[],loaded=false,noTable=false,ch=null,chUid=null,chBad=0,filt='open',busy={};
+ const WHEN=['Ahora','En 15 min','En 30 min','Para la próxima actividad'];
+ const ST={'Pendiente':['#d97706','⏳'],'En camino':['#2563eb','🚶'],'Entregado':['#16a34a','✅'],'No hay':['#dc2626','🚫'],'Cancelado':['#6b7280','✕']};
+ const OPEN=['Pendiente','En camino'];
+ const hr=d=>new Date(d).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});
+ const ago=d=>{const m=Math.max(0,Math.round((Date.now()-new Date(d))/60000));if(m<1)return'recién';if(m<60)return'hace '+m+' min';const h=Math.floor(m/60);return h<24?'hace '+h+' h':new Date(d).toLocaleDateString('es-AR',{day:'2-digit',month:'short'})+' '+hr(d)};
+ const miss=e=>/material_requests|request_material|material_request_step|PGRST202|PGRST205|42P01|does not exist|Could not find/i.test(((e&&e.message)||'')+' '+((e&&e.code)||''));
+ const FALTA='Para pedir material, falta ejecutar supabase/pedidos-material.sql en Supabase.';
+ window.matCan=()=>!!user&&(['DEV','COORD_GENERAL','COORD_ESCUELA','ENCARGADO_MATERIAL'].includes(user.role)||can('gestionar_materiales'));
+ window.matOpen=()=>reqs.filter(r=>OPEN.includes(r.status));
+ async function load(){if(!sb){loaded=true;return}try{const{data,error}=await sb.from('material_requests').select('*').order('created_at',{ascending:false}).limit(150);
+  if(error){if(miss(error))noTable=true;return}noTable=false;reqs=data||[];loaded=true}catch(e){}}
+ function upsert(n){const i=reqs.findIndex(r=>String(r.id)===String(n.id));if(i<0)reqs.unshift(n);else reqs[i]=Object.assign({},reqs[i],n);reqs.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))}
+ function onChg(p){if(p.table&&p.table!=='material_requests')return;const n=p.new||{};if(!n.id)return;const old=reqs.find(r=>String(r.id)===String(n.id));upsert(n);
+  if(old&&String(n.by_id)===String(uid)&&old.status!==n.status&&n.status!=='Cancelado'){const t={'En camino':`🚶 ${n.handled_name||'Un encargado'} ya lleva tu material (${n.qty} × ${n.item_name}).`,'Entregado':`✅ Tu pedido de ${n.item_name} figura como entregado.`,'No hay':`🚫 No hay ${n.item_name} disponible. Hablá con ${n.handled_name||'el encargado'}.`}[n.status];if(t){toast(t,n.status==='No hay'?'er':'ok');try{Snd.play(n.status==='No hay'?'error':'ok')}catch(e){}}}
+  if(page==='pedidosmat')draw();else if(page==='home'&&matCan()&&typeof go==='function'&&!$('#modalRoot .modal'))go('home')}
+ function chStart(){chUid=uid;chBad=0;ch=sb.channel('pedidos-mat-'+Date.now()).on('postgres_changes',{event:'*',schema:'public',table:'material_requests'},onChg).subscribe()}
+ function chStop(){if(!ch)return;const c=ch;ch=null;sb.removeChannel(c).catch(()=>{})}
+ setInterval(()=>{const on=sb&&typeof uid!=='undefined'&&uid&&user&&!$('#app').classList.contains('hidden');
+  if(!on){if(ch)chStop();loaded=false;return}
+  if(!loaded&&!noTable){loaded=true;load().then(()=>{if(page==='pedidosmat')draw()})}
+  if(noTable)return;if(!ch||chUid!==uid){chStop();chStart();return}
+  if(ch.state!=='joined'&&ch.state!=='joining'){if(++chBad>2){chStop();chStart()}}else chBad=0},4000);
+ addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&sb&&uid)load().then(()=>{if(page==='pedidosmat')draw()})});
+ setInterval(()=>{if(page==='pedidosmat'&&document.visibilityState==='visible'&&!$('#modalRoot .modal'))draw()},60000);
+ /* --- Formulario --- */
+ window.matReqModal=function(pre){const PL=window.LOC_PL||[];const av=items.filter(i=>i.avail>0).length;
+  modal('📦 Pedir material',`<div class="field"><label for="rqi">¿Qué material?</label><select id="rqi" onchange="matOther()">${items.map((x,i)=>`<option value="${i}" ${pre!=null&&+pre===i?'selected':''}>${esc(x.name)}${x.avail>0?' · '+x.avail+' disp.':' · sin stock'}</option>`).join('')}<option value="otro" ${items.length?'':'selected'}>Otro (lo escribo)</option></select>
+   <input id="rqo" maxlength="80" placeholder="Escribí qué material" style="margin-top:8px;${items.length?'display:none':''}"></div>
+  <div class="field"><label for="rqq">¿Cuántos?</label><input id="rqq" type="number" min="1" max="999" value="1" inputmode="numeric"></div>
+  <div class="field"><label for="rqp">¿Dónde?</label><input id="rqp" maxlength="80" placeholder="Tocá un lugar o escribilo"><div class="lchips">${PL.map(x=>`<button type="button" class="lchip" onclick="matPick(this,'rqp')">${esc(x)}</button>`).join('')}</div></div>
+  <div class="field"><label for="rqw">¿Para cuándo?</label><input id="rqw" maxlength="60" value="Ahora"><div class="lchips">${WHEN.map(x=>`<button type="button" class="lchip ${x==='Ahora'?'on':''}" onclick="matPick(this,'rqw')">${esc(x)}</button>`).join('')}</div></div>
+  <div class="field"><label for="rqt">¿Para qué profe?</label><input id="rqt" maxlength="60" value="${esc(user.name||'')}"></div>
+  <div class="field"><label for="rqn">Nota (opcional)</label><input id="rqn" maxlength="300" placeholder="Ej.: que estén infladas"></div>
+  <div class="note">Al enviarlo les suena el celular a los encargados de material, y el pedido queda anotado en «Pedidos de material».</div>`,send,'📦 Pedir');
+  setTimeout(()=>{const i=$('#rqo');if(i&&i.style.display!=='none')i.focus()},60)};
+ window.matOther=()=>{const o=$('#rqo'),v=$('#rqi').value;if(o){o.style.display=v==='otro'?'':'none';if(v==='otro')o.focus()}};
+ window.matPick=(b,id)=>{const i=$('#'+id);if(!i)return;i.value=b.textContent;i.removeAttribute('aria-invalid');b.parentNode.querySelectorAll('.lchip').forEach(x=>x.classList.toggle('on',x===b))};
+ async function send(){const sel=$('#rqi').value,it=sel==='otro'?null:items[+sel],name=it?it.name:$('#rqo').value.trim(),q=+$('#rqq').value,pl=$('#rqp').value.trim(),w=$('#rqw').value.trim()||'Ahora',t=$('#rqt').value.trim()||user.name,n=$('#rqn').value.trim();
+  if(!name)return bad('rqo','Escribí qué material necesitás.');if(!Number.isInteger(q)||q<1||q>999)return bad('rqq','Poné una cantidad entre 1 y 999.');if(!pl)return bad('rqp','Decí dónde lo necesitás.');
+  if(busy.send)return;busy.send=1;const sv=$('#msave');if(sv)sv.disabled=true;
+  try{if(sb){const{data,error}=await sb.rpc('request_material',{p_item_id:it?String(it.id):'',p_item_name:name,p_qty:q,p_place:pl,p_needed:w,p_teacher:t,p_note:n});
+    if(error){if(sv)sv.disabled=false;return bad('rqq',miss(error)?FALTA:error.message)}
+    upsert({id:data,created_at:new Date().toISOString(),by_id:uid,by_name:user.name,teacher:t,item_id:it?String(it.id):null,item_name:name,qty:q,place:pl,needed:w,note:n||null,status:'Pendiente'})}
+   else reqs.unshift({id:'d'+Date.now(),created_at:new Date().toISOString(),by_id:uid,by_name:user.name,teacher:t,item_id:it?String(it.id):null,item_name:name,qty:q,place:pl,needed:w,note:n||null,status:'Pendiente'});
+   log('Pidió material: '+q+' × '+name+' · '+pl);closeModal();Snd.play('ok');toast('Listo: ya les sonó a los encargados de material.'+(sb?'':' (demo)'),'ok');if(page==='pedidosmat')draw()}
+  finally{busy.send=0}}
+ /* --- Cambiar estado --- */
+ window.matStep=async function(id,st){const r=reqs.find(x=>String(x.id)===String(id));if(!r||busy[id])return;
+  if(st==='Cancelado'&&!confirm('¿Cancelar este pedido?'))return;
+  if(st==='No hay'&&!confirm('¿Avisar que no hay '+r.item_name+'?'))return;
+  busy[id]=1;draw();let moved=false,warn='';
+  try{const it=r.item_id&&items.find(x=>String(x.id)===String(r.item_id));
+   if(st==='Entregado'&&it){ // se anota sola la salida del inventario
+    if(sb){const{error}=await sb.rpc('register_movement',{p_item:it.id,p_type:'Salida',p_qty:r.qty,p_reason:('Pedido de '+(r.teacher||r.by_name||'')+' · '+(r.place||'')).slice(0,80)});
+     if(error)warn='No se pudo descontar del inventario: '+error.message;else{moved=true;await Promise.all([loadT('items'),loadT('movements')])}}
+    else if(it.avail>=r.qty){it.avail-=r.qty;mov.unshift({d:new Date(),u:user.name,a:'Salida',it:it.name,q:r.qty});moved=true}else warn='No hay '+r.qty+' disponibles en el inventario.'}
+   if(sb){const{error}=await sb.rpc('material_request_step',{p_id:r.id,p_status:st,p_moved:moved});if(error){toast(miss(error)?FALTA:error.message,'er');Snd.play('error');await load();return}}
+   const mineH=st!=='Cancelado'||matCan();Object.assign(r,{status:st,handled_name:st==='En camino'||!r.handled_name?(mineH?user.name:r.handled_name):r.handled_name,handled_at:r.handled_at||new Date().toISOString(),done_at:OPEN.includes(st)?null:new Date().toISOString(),moved:r.moved||moved});
+   log({'En camino':'Lleva','Entregado':'Entregó','No hay':'Avisó que no hay','Cancelado':'Canceló el pedido de'}[st]+' '+r.qty+' × '+r.item_name+' ('+(r.teacher||'')+')');
+   Snd.play(st==='No hay'||st==='Cancelado'?'error':'ok');
+   toast(warn||{'En camino':'Avisado: vas en camino.','Entregado':moved?'Entregado. La salida quedó anotada en el inventario.':'Entregado.','No hay':'Avisado que no hay.','Cancelado':'Pedido cancelado.'}[st],warn?'er':'ok')}
+  finally{delete busy[id];draw()}};
+ /* --- Pestaña --- */
+ function card(r){const[c,e]=ST[r.status]||['#6b7280','•'],open=OPEN.includes(r.status),mine=String(r.by_id)===String(uid),h=matCan(),b=busy[r.id]?'disabled':'';
+  const acts=open&&h?(r.status==='Pendiente'?`<button class="btn sm" ${b} onclick="matStep('${r.id}','En camino')">🚶 Lo llevo yo</button>`:'')+`<button class="btn sm" ${b} onclick="matStep('${r.id}','Entregado')">✅ Entregado</button><button class="btn s sm" ${b} onclick="matStep('${r.id}','No hay')">🚫 No hay</button>`+(mine?`<button class="btn s sm" ${b} onclick="matStep('${r.id}','Cancelado')">Cancelar</button>`:'')
+   :open&&mine&&r.status==='Pendiente'?`<button class="btn s sm" ${b} onclick="matStep('${r.id}','Cancelado')">Cancelar pedido</button>`:'';
+  return`<div class="card mrq ${open?'':'mdone'}" style="--mc:${c}"><div class="mrh"><div class="mrt">${esc(r.qty+' × '+r.item_name)}</div><span class="mrs">${e} ${esc(r.status)}</span></div>
+   <div class="mrd"><span>📍 ${esc(r.place||'—')}</span><span>⏰ ${esc(r.needed||'Ahora')}</span><span>👤 ${esc(r.teacher||r.by_name||'')}</span></div>
+   ${r.note?`<div class="mrn">📝 ${esc(r.note)}</div>`:''}
+   <div class="sm muted">Pedido por ${esc(r.by_name||'')} · ${ago(r.created_at)}${r.handled_name&&r.status!=='Pendiente'?` · ${r.status==='En camino'?'lo lleva':r.status==='Cancelado'?'canceló':'atendió'} ${esc(r.handled_name)}`:''}${r.moved?' · salida anotada en el inventario':''}</div>
+   ${acts?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">${acts}</div>`:''}</div>`}
+ function draw(){if(page!=='pedidosmat')return;const h=matCan(),base=h?reqs:reqs.filter(r=>String(r.by_id)===String(uid)),op=base.filter(r=>OPEN.includes(r.status)),
+  day=new Date();day.setHours(0,0,0,0);const list=filt==='open'?op:base.filter(r=>new Date(r.created_at)>=new Date(day-2*864e5));
+  out(head('Pedidos de material',h?'Lo que piden los profes. Te suena cuando llega uno nuevo.':'Tus pedidos de material y cómo van.',`<button class="btn" onclick="matReqModal()">${ic('box')} Pedir material</button>`)+
+   (noTable?`<div class="card"><p class="muted">${FALTA}</p></div>`:'')+
+   `<div class="row" style="gap:8px;margin-bottom:12px"><button class="lchip ${filt==='open'?'on':''}" onclick="matFilt('open')">Abiertos (${op.length})</button><button class="lchip ${filt==='all'?'on':''}" onclick="matFilt('all')">Últimos 3 días</button></div>`+
+   (list.length?`<div class="mgrid">${list.map(card).join('')}</div>`:`<div class="card">${emptyBox('box',filt==='open'?(h?'No hay pedidos abiertos.':'No tenés pedidos abiertos.'):'No hay pedidos en los últimos días.')}</div>`))}
+ window.matFilt=f=>{filt=f;draw()};
+ window.matPg=async function(){draw();if(sb&&!loaded){await load();draw()}};
+ PN.pedidosmat='Pedidos de material';SC.pedidosmat='#d97706';
+ {const i=NAV.findIndex(n=>n[0]==='inventory');if(!NAV.some(n=>n[0]==='pedidosmat'))NAV.splice(i<0?NAV.length:i+1,0,['pedidosmat','Pedidos de material','box'])}
+ {const _g=go;go=function(p){if(p!=='pedidosmat')return _g(p);page='pedidosmat';document.querySelectorAll('.nb').forEach(b=>b.dataset.p===p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0);matPg();refresh();$('#page').focus({preventScroll:true});$('#sr').textContent='Pedidos de material'}}
+ /* botón también arriba de Materiales */
+ if(typeof invPg==='function'){const _ip=invPg;invPg=function(){const r=_ip.apply(this,arguments);try{const h=document.querySelector('#page .head');if(h&&!h.querySelector('.mrqbtn')){const b=document.createElement('button');b.className='btn s mrqbtn';b.type='button';b.innerHTML=ic('box')+' Pedir material';b.onclick=()=>matReqModal();const a=h.lastElementChild&&h.lastElementChild!==h.firstElementChild?h.lastElementChild:null;if(a&&a.tagName==='BUTTON'){const w=document.createElement('div');w.className='row';w.style.cssText='gap:8px;flex-wrap:wrap';a.replaceWith(w);w.append(b,a)}else h.append(b)}}catch(e){}return r}}
+})();
+</script>
+<style>.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}.mrq{border-left:0;box-shadow:inset 4px 0 0 var(--mc)}.mrq.mdone{opacity:.7}
+.mrh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}.mrt{font-size:19px;font-weight:800;line-height:1.25}.mrs{flex:none;font-size:12px;font-weight:800;color:var(--mc);background:color-mix(in srgb,var(--mc) 13%,transparent);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.mrd{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;font-weight:600;margin-bottom:6px}.mrn{font-size:14px;margin-bottom:6px}
+#pingov .pgmat .pgm{white-space:pre-line;text-align:left;font-size:20px;line-height:1.5}</style>
 </body>
 </html>

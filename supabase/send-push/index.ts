@@ -47,7 +47,17 @@ Deno.serve(async (req) => {
     // Llamado desde el Laboratorio DEV: "mirá la app"
     const { data: pg } = await db.from("pings").select("*").eq("id", body.id).maybeSingle();
     if (!pg) return Response.json({ sent: 0, motivo: "sin llamado" });
-    if (pg.kind === "medico") {
+    if (pg.kind === "material") {
+      // Pedido de material: a los encargados de material y a los desarrolladores
+      roles = (pg.roles ?? []).filter((r: string) => typeof r === "string");
+      if (!roles.length) return Response.json({ sent: 0, motivo: "sin destinatarios" });
+      const txt = String(pg.message ?? "").replace(/\s*\n\s*/g, " · ").trim();
+      msg = {
+        title: "📦 Piden material",
+        body: (txt.length > 170 ? txt.slice(0, 170) + "…" : txt) + (pg.by_name ? ` — pide ${pg.by_name}` : ""),
+        tag: `llamado-${pg.id}`, urgent: true,
+      };
+    } else if (pg.kind === "medico") {
       // Llamado a la doctora: el mensaje completo se lee en la app; acá va el comienzo
       roles = ["MEDICO"];
       const txt = String(pg.message ?? "").replace(/\s+/g, " ").trim();
