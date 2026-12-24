@@ -1332,6 +1332,7 @@ const CHANGELOG=[
  {v:'2026-12-24a',f:'24 de diciembre',t:'¡Felices fiestas!',it:[
   ['🎄','La app se vistió de fiesta','Nieve, luces de colores, gorro de Papá Noel y un saludo con la cuenta regresiva al 2027. Todo lo demás funciona igual.'],
   ['🎆','Año Nuevo','Si tenés la app abierta a las 00:00, hay fuegos artificiales.'],
+  ['🎁','Íconos y sonidos de fiesta','Cada ícono tiene su toque navideño (el de Materiales es un regalo, el de Inicio tiene corona…) y los sonidos ahora son campanas. Las alarmas de ayuda y urgencias suenan igual que siempre.'],
   ['⚙','La podés apagar','En Ajustes › Decoración de fiestas. Se saca sola el 8 de enero.']]},
  {v:'2026-12-21d',f:'21 de diciembre',t:'Cronograma del Grupo 3, 4 y 5',it:[
   ['🍎','Merienda a las 10:00','Solo el Grupo 3, 4 y 5: actividad → merienda (10:00 a 10:30) → actividad (10:30 a 11:15) → pileta (11:15 a 12:00) → actividad → cierre. Los demás grupos siguen igual.']]},
@@ -2297,6 +2298,74 @@ body.xm .bnav::before{content:"";position:absolute;left:18px;right:18px;top:-3px
  const pgEl=document.getElementById('page');if(pgEl)new MutationObserver(()=>{clearTimeout(decorate.t);decorate.t=setTimeout(decorate,30)}).observe(pgEl,{childList:true});
  apply();size();loginBadge();lights();decorate();raf=requestAnimationFrame(frame);
  window.xmasDeco={apply,decorate,state:()=>({on:on(),snow:snowOn(),season:season()})};
+})();
+</script>
+<style>
+/* 24/12 (b): más decoración de fiestas — íconos navideños, nieve sobre los íconos, estrella en la sección actual, arbolito, campanitas en los avisos. */
+body.xm .si,body.xm .mqi,body.xm .mstat:not(.bad):not(.warn) .msi,body.xm .mgi:not([onclick*="'help'"]) .mgic,body.xm .tile:not([onclick*="'help'"]) .ti{position:relative;overflow:visible}
+body.xm .si::before,body.xm .mqi::before,body.xm .mstat:not(.bad):not(.warn) .msi::before,body.xm .mgi:not([onclick*="'help'"]) .mgic::before,body.xm .tile:not([onclick*="'help'"]) .ti::before{content:"";position:absolute;left:-2px;right:-2px;top:-5px;height:9px;border-radius:9px 9px 7px 7px;background:#fff;border:1px solid #dfe9f4;box-shadow:0 1px 2px rgba(0,0,0,.18);pointer-events:none}
+body.xm .si::after,body.xm .mqi::after,body.xm .mstat:not(.bad):not(.warn) .msi::after,body.xm .mgi:not([onclick*="'help'"]) .mgic::after,body.xm .tile:not([onclick*="'help'"]) .ti::after{content:"";position:absolute;left:18%;top:1px;width:62%;height:7px;pointer-events:none;background:radial-gradient(circle at 12% 30%,#fff 2.6px,transparent 3px),radial-gradient(circle at 58% 40%,#fff 2px,transparent 2.4px),radial-gradient(circle at 88% 20%,#fff 1.6px,transparent 2px)}
+body.xm .top .av{position:relative;overflow:visible}
+body.xm .top .av::after{content:"";position:absolute;left:-26%;top:-42%;width:80%;aspect-ratio:40/34;transform:rotate(-18deg);pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 34'%3E%3Cpath d='M4 26C10 8 22 2 34 10C30 14 28 20 30 26Z' fill='%23e5484d'/%3E%3Crect x='1' y='23' width='32' height='9' rx='4.5' fill='%23fff'/%3E%3Ccircle cx='34' cy='10' r='5' fill='%23fff'/%3E%3C/svg%3E") no-repeat center/contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+body.xm .nb[aria-current=page]::after{content:"★";margin-left:auto;color:#f5b82e;font-size:14px;text-shadow:0 0 6px rgba(245,184,46,.6)}
+body.xm .bnav button[aria-current=page]{position:relative}
+body.xm .bnav button[aria-current=page]::after{content:"★";position:absolute;top:-2px;right:22%;font-size:11px;color:#f5b82e;text-shadow:0 0 5px rgba(245,184,46,.7);pointer-events:none}
+.xm-tree{display:none}
+body.xm aside .xm-tree{display:block;margin:18px auto 6px;width:150px;opacity:.95;pointer-events:none}
+body.xm .toast.ok::before{content:"🔔 "}
+body.xm .toast:not(.ok):not(.er)::before{content:"❄️ "}
+</style>
+<script>
+/* 24/12 (b): íconos navideños (mismo significado) y sonidos de campanas. Ayuda, alertas, urgencias y errores NO cambian. */
+(()=>{const R='#e5484d',G='#22a35a',Y='#f5b82e',B='#4aa8ff';
+ const star=(x,y,k=1,c=Y)=>`<path transform="translate(${x} ${y}) scale(${k})" d="M0 -2.6l.8 1.6 1.8.3-1.3 1.2.3 1.8L0 1.4l-1.6.9.3-1.8-1.3-1.2 1.8-.3z" fill="${c}" stroke="none"/>`;
+ const holly=(x,y)=>`<path d="M${x} ${y}c-1.5-1.8-3.6-1.2-3.5.4 1.3-.3 2.5-.3 3.5-.4zM${x} ${y}c1.5-1.8 3.6-1.2 3.5.4-1.3-.3-2.5-.3-3.5-.4z" fill="${G}" stroke="none"/><circle cx="${x-.7}" cy="${y+.6}" r="1" fill="${R}" stroke="none"/><circle cx="${x+.8}" cy="${y+.8}" r="1" fill="${R}" stroke="none"/>`;
+ const F={
+  'i-home':`<path d="M3 11l9-8 9 8M5 10v10h14V10"/><path d="M15.5 5.3V3h2.6v4.6"/><circle cx="12" cy="15.6" r="2.6" stroke="${G}" stroke-width="1.7"/><circle cx="12" cy="13.1" r="1" fill="${R}" stroke="none"/>`,
+  'i-box':`<path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14"/><path d="M12 7C10 3.4 6.4 4 7.5 6.7 8.2 7 12 7 12 7zM12 7c2-3.6 5.6-3 4.5-.3C15.8 7 12 7 12 7z" stroke="${R}"/>`,
+  'i-bell':`<path d="M6 9.5a6 6 0 0112 0c0 6.5 3 8.5 3 8.5H3s3-2 3-8.5M10 21.5h4"/>${holly(12,3.4)}`,
+  'i-cal':`<path d="M4 5h16v16H4zM4 10h16M9 3v4M15 3v4"/>${holly(14,16.4)}`,
+  'i-pin':`<path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/>${star(12,10,1.25)}`,
+  'i-mega':`<path d="M4 10v4h3l8 4V6L7 10zM18 9a4 4 0 010 6"/>${star(20.4,4.2,.95)}`,
+  'i-users':`<path d="M16 20v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2M9.5 10a3.5 3.5 0 100-7 3.5 3.5 0 000 7M21 20v-2a4 4 0 00-3-3.9"/><path d="M5.9 5.6C6.4 2.4 9.6 1.2 12.6 2.4c-.8.9-1 2-.7 3.2z" fill="${R}" stroke="none"/><path d="M5.6 5.8h6.8" stroke="#fff" stroke-width="1.6"/><circle cx="13" cy="2.3" r="1.2" fill="#fff" stroke="${R}" stroke-width=".8"/>`,
+  'i-chart':`<path d="M4 20V4M4 20h16M8 16v-5M13 16V8M18 16v-3"/>${star(13,4.4,1)}`,
+  'i-search':`<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/><path d="M11 7.6v6.8M8.1 9.3l5.8 3.4M13.9 9.3l-5.8 3.4" stroke="${B}" stroke-width="1.3"/>`,
+  'i-gear':`<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/><path d="M10.7 3.3L12 4.6l1.3-1.3M10.7 20.7L12 19.4l1.3 1.3M3.3 10.7L4.6 12l-1.3 1.3M20.7 10.7L19.4 12l1.3 1.3" stroke="${B}" stroke-width="1.2"/>`,
+  'i-party':`<path d="M12 3.6l3.8 4.8h-2.1l4 5.2h-2.3l4.1 5.2H4.5l4.1-5.2H6.3l4-5.2H8.2z" stroke="${G}"/><path d="M11 18.8v2.6h2v-2.6"/>${star(12,2.4,1)}<circle cx="10.2" cy="12.2" r=".95" fill="${R}" stroke="none"/><circle cx="13.8" cy="15.6" r=".95" fill="${B}" stroke="none"/><circle cx="10.8" cy="16.6" r=".95" fill="${Y}" stroke="none"/>`,
+  'i-form':`<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/>${star(17.6,16.8,.9)}`,
+  'i-heart':`<path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 000-7.8zM12 9v5M9.5 11.5h5"/>${holly(18.6,3.4)}`,
+  'i-grid':`<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>${star(16.5,16.5,1)}`,
+  'i-list':`<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1.3" fill="${R}" stroke="none"/><circle cx="3.5" cy="12" r="1.3" fill="${G}" stroke="none"/><circle cx="3.5" cy="18" r="1.3" fill="${Y}" stroke="none"/>`,
+  'i-swap':`<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/><path d="M8 8h2.4M13 8h2.4M8.6 16h2.4M13.6 16h2.4" stroke="${R}" stroke-width="1.9"/>`,
+  'i-loan':`<path d="M7 17L17 7M8 7h9v9"/>${star(6,7,.9)}`,
+  'i-bug':null,'i-help':null,'i-alert':null,'i-x':null,'i-check':null,'i-plus':null,'i-out':null,'i-sun':null};
+ const ORIG={};
+ function icons(on){for(const id in F){if(!F[id])continue;const sy=document.getElementById(id);if(!sy)continue;if(!(id in ORIG))ORIG[id]=sy.innerHTML;const want=on?F[id]:ORIG[id];if(sy.innerHTML!==want)sy.innerHTML=want}}
+ /* arbolito con regalos en el menú lateral (compu) */
+ function tree(){const a=document.querySelector('aside');if(!a||a.querySelector('.xm-tree'))return;a.insertAdjacentHTML('beforeend',`<svg class="xm-tree" aria-hidden="true" viewBox="0 0 150 120"><path d="M75 8l22 26H86l24 28H97l26 30H27l26-30H40l24-28H53z" fill="#1f8a4c"/><path d="M53 62l44-6M46 88l58-8M60 36l30-4" stroke="#f5b82e" stroke-width="2" fill="none" stroke-linecap="round"/><g fill="#e5484d"><circle cx="66" cy="46" r="3.2"/><circle cx="92" cy="70" r="3.2"/><circle cx="58" cy="80" r="3.2"/></g><g fill="#4aa8ff"><circle cx="84" cy="44" r="3"/><circle cx="70" cy="68" r="3"/><circle cx="98" cy="86" r="3"/></g><path d="M75 0l2.4 5 5.5.8-4 3.8 1 5.4L75 12.4 70.1 15l1-5.4-4-3.8 5.5-.8z" fill="#f5b82e"/><rect x="69" y="92" width="12" height="12" fill="#7a4a2a"/><rect x="26" y="96" width="22" height="18" rx="2" fill="#e5484d"/><path d="M37 96v18M26 104h22" stroke="#fff" stroke-width="2.5"/><rect x="100" y="100" width="24" height="14" rx="2" fill="#4aa8ff"/><path d="M112 100v14" stroke="#f5b82e" stroke-width="3"/><rect x="88" y="106" width="12" height="9" rx="1.5" fill="#f5b82e"/></svg>`)}
+ /* sonidos de campanas (melodías tradicionales de dominio público) */
+ const N={C5:523.3,D5:587.3,E5:659.3,F5:698.5,Fs5:740,G5:784,A5:880,B5:987.8,C6:1046.5,D6:1174.7,E6:1318.5,G6:1568,A6:1760,C7:2093};
+ const MEL={
+  login:[['E5',0,.18],['E5',.2,.18],['E5',.4,.36],['E5',.8,.18],['E5',1,.18],['E5',1.2,.36],['E5',1.6,.18],['G5',1.8,.18],['C5',2,.24],['D5',2.26,.12],['E5',2.42,.6]],
+  logout:[['G6',0,.25],['E6',.18,.25],['C6',.36,.5]],
+  notify:[['E6',0,.3],['G6',.16,.45]],
+  ok:[['C6',0,.25],['G6',.09,.4]],
+  open:[['A6',0,.22]],
+  move:[['E6',0,.2],['A6',.08,.3]],
+  accepted:[['E5',0,.18],['G5',.18,.18],['C6',.36,.2],['D6',.56,.14],['E6',.72,.5]],
+  resolved:[['D5',0,.16],['G5',.18,.18],['G5',.36,.12],['A5',.5,.12],['G5',.64,.12],['Fs5',.78,.12],['E5',.92,.22],['E5',1.16,.4]]};
+ const JINGLE={notify:1,login:1,accepted:1,resolved:1};
+ function bell(c,out,f,s,d,v){[[1,1],[2.76,.32],[5.4,.12],[8.93,.05]].forEach(([m,g])=>{const o=c.createOscillator(),x=c.createGain();o.type='sine';o.frequency.setValueAtTime(f*m,s);x.gain.setValueAtTime(0,s);x.gain.linearRampToValueAtTime(g*v,s+.005);x.gain.exponentialRampToValueAtTime(.0001,s+d*(m>2?.55:1)+.25);o.connect(x).connect(out);o.start(s);o.stop(s+d+.32)})}
+ function sleigh(c,out,s,dur,v){const len=Math.floor(c.sampleRate*.05),bf=c.createBuffer(1,len,c.sampleRate),dd=bf.getChannelData(0);for(let i=0;i<len;i++)dd[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
+  for(let t=0;t<dur;t+=.11){const src=c.createBufferSource(),hp=c.createBiquadFilter(),g=c.createGain();src.buffer=bf;hp.type='highpass';hp.frequency.value=6500;g.gain.value=.22*v;src.connect(hp).connect(g).connect(out);src.start(s+t+Math.random()*.02)}}
+ if(typeof Snd!=='undefined'){const _p=Snd.play.bind(Snd);
+  Snd.play=function(n){try{const on=document.body.classList.contains('xm'),m=MEL[n],c=this.ctx;
+    if(on&&m&&c&&c.state==='running'&&this.cfg.on&&!(['notify'].includes(n)&&!this.cfg.normal)){const v=this.cfg.vol*.55,out=this.bus(),t0=c.currentTime+.02;
+     m.forEach(([k,t,d])=>bell(c,out,N[k],t0+t,d,v));if(JINGLE[n])sleigh(c,out,t0,Math.min(1.4,(m[m.length-1][1]+.3)),v);return}}catch(e){}
+   return _p(n)}}
+ function sync(){const on=document.body.classList.contains('xm');icons(on);if(on)tree()}
+ new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
+ sync();
 })();
 </script>
 </body>
