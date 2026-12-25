@@ -1,0 +1,96 @@
+# Brisa · compila la app de Android y la deja para descargar en verano.onyxserver.org/descargas/brisa.apk
+#
+# Secretos del repositorio (GitHub › Settings › Secrets and variables › Actions):
+#   BRISA_KEYSTORE_B64        clave de firma (archivo .jks en base64). Sin ella se compila solo una versión de prueba.
+#   BRISA_KEYSTORE_PASSWORD   contraseña de esa clave.
+#   GOOGLE_SERVICES_JSON      el archivo google-services.json de Firebase (texto). Sin él, la app no recibe avisos.
+name: App Android
+
+on:
+  push:
+    branches: [android]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BRISA_VERSION_CODE: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Firebase (avisos con la app cerrada)
+        env:
+          GSJ: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GSJ" ]; then printf '%s' "$GSJ" > android/app/google-services.json; echo "FIREBASE=si" >> "$GITHUB_ENV"; echo "Firebase configurado"
+          else echo "FIREBASE=no" >> "$GITHUB_ENV"; echo "::warning::Falta GOOGLE_SERVICES_JSON: la app compila pero no va a recibir avisos con la app cerrada."; fi
+
+      - name: Clave de firma
+        env:
+          KS: ${{ secrets.BRISA_KEYSTORE_B64 }}
+          KSP: ${{ secrets.BRISA_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KS" ] && [ -n "$KSP" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/brisa.jks"
+            echo "BRISA_KEYSTORE=$RUNNER_TEMP/brisa.jks" >> "$GITHUB_ENV"
+            echo "BRISA_KEYSTORE_PASSWORD=$KSP" >> "$GITHUB_ENV"
+            echo "FIRMADA=si" >> "$GITHUB_ENV"
+          else
+            echo "FIRMADA=no" >> "$GITHUB_ENV"
+            echo "::warning::Falta la clave de firma: se compila una versión de prueba (no se publica)."
+          fi
+
+      - name: Sincronizar Capacitor
+        run: npx cap sync android
+
+      - name: Compilar
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          if [ "$FIRMADA" = "si" ]; then ./gradlew --no-daemon assembleRelease; cp app/build/outputs/apk/release/app-release.apk ../brisa.apk
+          else ./gradlew --no-daemon assembleDebug; cp app/build/outputs/apk/debug/app-debug.apk ../brisa.apk; fi
+          ls -la ../brisa.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: brisa-apk-${{ github.run_number }}
+          path: brisa.apk
+          retention-days: 30
+
+      - name: Publicar en verano.onyxserver.org/descargas/brisa.apk
+        if: env.FIRMADA == 'si' && env.FIREBASE == 'si'
+        run: |
+          git config user.name "vSmaugv"
+          git config user.email "vSmaugv@users.noreply.github.com"
+          git fetch --depth 1 origin main
+          git worktree add -B main ../web origin/main
+          mkdir -p ../web/descargas
+          cp brisa.apk ../web/descargas/brisa.apk
+          printf '{"version":%s,"fecha":"%s"}\n' "$BRISA_VERSION_CODE" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > ../web/descargas/brisa-apk.json
+          cd ../web
+          git add descargas/brisa.apk descargas/brisa-apk.json
+          git commit -m "App Android: versión 1.$BRISA_VERSION_CODE" || exit 0
+          git push origin main

@@ -1,0 +1,17 @@
+{
+  "appId": "org.onyxserver.brisa",
+  "appName": "Brisa",
+  "webDir": "www",
+  "server": {
+    "url": "https://verano.onyxserver.org",
+    "cleartext": false,
+    "errorPath": "offline.html"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#0a0e16"
+  },
+  "plugins": {
+    "PushNotifications": { "presentationOptions": ["sound", "alert"] }
+  }
+}
