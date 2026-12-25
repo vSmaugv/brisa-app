@@ -1329,6 +1329,13 @@ function pwFields(id,mc,def){return`<div class="field"><label for="${id}">Contra
 <script>
 /* ===== Novedades: historial de actualizaciones (la más nueva primero) ===== */
 const CHANGELOG=[
+ {v:'2026-12-25a',f:'25 de diciembre',t:'Avisos que llegan siempre',it:[
+  ['🔔','Cartel en Inicio','Si en tu celular no están activos los avisos con la app cerrada, te aparece un cartel en Inicio con un botón para activarlos.'],
+  ['📱','Guía paso a paso','Explica cómo activarlos en iPhone, en Android y en la compu, y qué hacer si alguna vez tocaste «Bloquear».'],
+  ['✅','Probar aviso','En Ajustes podés mandarte un aviso de prueba, cerrar Brisa y comprobar que te llega.'],
+  ['🔄','Se renuevan solos','Cada vez que abrís Brisa, el celular renueva su registro de avisos, así no se pierden con el tiempo.'],
+  ['🍎','Mejor en iPhone','Arreglamos un detalle por el que el iPhone podía dar de baja los avisos sin avisar.'],
+  ['👥','Avisos del equipo','Coordinación puede ver, desde Ajustes, quién recibe los avisos y quién no.']]},
  {v:'2026-12-24b',f:'24 de diciembre',t:'Firma del autor',it:[
   ['🔴','Botón de Ayuda prolijo','El círculo rojo de la barra de abajo ya no se ve cortado arriba y la línea de caramelo se ve entera.'],
   ['✍','Firma discreta','Al final del menú «Más» y de Ajustes aparece, chiquita, la firma de quien hizo la app. No cambia nada del funcionamiento.']]},
@@ -2369,6 +2376,89 @@ body.xm .toast:not(.ok):not(.er)::before{content:"❄️ "}
  function sync(){const on=document.body.classList.contains('xm');icons(on);if(on)tree()}
  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
  sync();
+})();
+</script>
+<script>
+/* Avisos con la app cerrada: renovación automática, chequeo en Inicio, guía paso a paso, prueba y estado del equipo */
+(function(){
+ const isAnd=()=>/Android/i.test(navigator.userAgent);
+ const plat=()=>isIOS()?(isStd()?'iphone-app':'iphone-safari'):isAnd()?(isStd()?'android-app':'android-navegador'):(isStd()?'compu-app':'compu');
+ const PL={'iphone-app':'iPhone (app)','iphone-safari':'iPhone (Safari)','android-app':'Android (app)','android-navegador':'Android (navegador)','compu-app':'Compu (app)','compu':'Compu','otro':'Otro'};
+ const RL={DEV:'DEV',COORD_GENERAL:'Coord. general',COORD_ESCUELA:'Coord. escuela',PROFESOR:'Profe',MONITOR:'Monitor',MEDICO:'Médico/a',GUARDAVIDAS:'Guardavidas',ENCARGADO_MATERIAL:'Material'};
+ let tried=false,lastSync=0;
+ const isMgr=()=>typeof user!=='undefined'&&user&&['DEV','COORD_GENERAL','COORD_ESCUELA'].includes(user.role);
+ const noFn=e=>e&&/save_push_sub2|push_test|push_status|function|schema cache|could not find/i.test(e.message||'');
+
+ /* Registro del celular: ahora también se renueva cada vez que se abre la app */
+ pushSync=async function(){try{if(!sb||!uid||!('PushManager' in window)||!('Notification' in window)||Notification.permission!=='granted'||!navigator.serviceWorker)return;
+  const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();
+  if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUB)});
+  const j=s.toJSON();let r=await sb.rpc('save_push_sub2',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_platform:plat()});
+  if(r.error&&noFn(r.error))r=await sb.rpc('save_push_sub',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});
+  pushOk=!r.error;lastSync=Date.now();if(r.error)dlog('push','No se pudo registrar el celular: '+r.error.message)}
+  catch(e){pushOk=false;dlog('push',e.message)}
+  finally{tried=true;if(page==='settings')setPg();else if(page==='home')avBanner()}};
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&typeof uid!=='undefined'&&uid&&Date.now()-lastSync>5*6e4)pushSync()});
+ if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='push-resync')pushSync()});
+
+ /* Estado de los avisos en ESTE celular */
+ function st(){if(!('serviceWorker' in navigator))return'nosup';
+  if(isIOS()&&!isStd())return'ios-install';
+  if(!('Notification' in window)||!('PushManager' in window))return isIOS()?'ios-old':'nosup';
+  const p=Notification.permission;if(p==='denied')return'denied';if(p!=='granted')return'off';
+  return pushOk?'ok':tried?'fail':'wait'}
+ window.avState=st;
+
+ /* Cartel en Inicio cuando los avisos no funcionan en este celular */
+ const LATER='brisa-avisos-luego';
+ window.avBanner=function(){const old=$('#avb');const s=st();
+  let hide=s==='ok'||s==='wait'||s==='nosup';try{if(+localStorage.getItem(LATER)>Date.now())hide=true}catch(e){}
+  if(hide){if(old)old.remove();return}
+  const txt={'ios-install':'En iPhone, los avisos solo llegan si Brisa está instalada en la pantalla de inicio.','ios-old':'Este iPhone necesita iOS 16.4 o más nuevo para recibir avisos.',off:'Todavía no activaste los avisos en este celular.',denied:'Los avisos de Brisa están bloqueados en este celular.',fail:'Este celular no quedó registrado para recibir avisos.'}[s];
+  const html=`<div class="card" id="avb" role="status" style="border:1.5px solid #f59e0b;background:color-mix(in srgb,#f59e0b 10%,var(--panel));margin-bottom:14px"><div style="display:flex;gap:12px;align-items:flex-start"><span style="font-size:22px;line-height:1" aria-hidden="true">🔕</span><div style="flex:1;min-width:0"><h3 style="margin:0 0 4px">Con la app cerrada no te llegan los avisos</h3><p class="sm" style="margin:0 0 10px">${txt} Si cerrás Brisa, no te enterás de pedidos de ayuda, llamados de coordinación ni del protocolo.</p><div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn sm" onclick="avGuide()">Activar avisos</button><button class="btn s sm" onclick="avLater()">Más tarde</button></div></div></div></div>`;
+  if(old)old.outerHTML=html;else{const pg=$('#page');if(pg)pg.insertAdjacentHTML('afterbegin',html)}};
+ window.avLater=function(){try{localStorage.setItem(LATER,String(Date.now()+12*36e5))}catch(e){}const b=$('#avb');if(b)b.remove();toast('Te lo vuelvo a recordar más tarde.')};
+ {const _h=homePg;homePg=function(){const r=_h.apply(this,arguments);avBanner();return r}}
+
+ /* Guía paso a paso según el celular */
+ const steps=a=>`<ol style="margin:8px 0 0;padding-left:20px;display:grid;gap:7px">${a.map(x=>`<li class="sm">${x}</li>`).join('')}</ol>`;
+ window.avGuide=function(){const s=st(),ios=isIOS(),and=isAnd();let b='';
+  if(s==='ios-install')b=`<p class="sm">En iPhone, los avisos con la app cerrada <b>solo</b> funcionan si Brisa está agregada a la pantalla de inicio. Es un minuto:</p>${steps(['Abrí <b>verano.onyxserver.org</b> en <b>Safari</b> (no en Chrome ni en Instagram).','Tocá el botón <b>Compartir</b> (el cuadradito con la flecha para arriba).','Elegí <b>Agregar a inicio</b> y después <b>Agregar</b>.','Cerrá Safari y abrí Brisa <b>desde el ícono nuevo</b>. Iniciá sesión.','Te va a aparecer este mismo cartel: tocá <b>Activar avisos</b> y después <b>Permitir</b>.'])}<p class="muted sm" style="margin-top:10px">Hace falta iOS 16.4 o más nuevo (Ajustes › General › Información).</p>`;
+  else if(s==='ios-old')b=`<p class="sm">Este iPhone tiene una versión de iOS que no permite avisos de apps web. Actualizalo desde <b>Ajustes › General › Actualización de software</b> (hace falta iOS 16.4 o más nuevo).</p>`;
+  else if(s==='denied')b=`<p class="sm">Alguna vez se tocó <b>Bloquear</b>. Hay que habilitarlos a mano:</p>${steps(ios?['Abrí <b>Ajustes</b> del iPhone › <b>Notificaciones</b>.','Buscá <b>Brisa</b> y activá <b>Permitir notificaciones</b>, con sonido y en pantalla bloqueada.','Volvé a Brisa: el cartel desaparece solo.']:and?['En Brisa, tocá los <b>tres puntitos</b> del navegador (o mantené apretado el ícono de Brisa) › <b>Información</b> / <b>Configuración del sitio</b>.','Entrá a <b>Notificaciones</b> y elegí <b>Permitir</b>.','Volvé a Brisa: el cartel desaparece solo.']:['Tocá el <b>candado</b> al lado de la dirección.','En <b>Notificaciones</b> elegí <b>Permitir</b> y recargá la página.'])}`;
+  else if(s==='nosup')b=`<p class="sm">Este navegador no permite avisos. Abrí Brisa en <b>Chrome</b> (Android o compu) o en <b>Safari</b> instalada en inicio (iPhone).</p>`;
+  else b=`<p class="sm">${s==='ok'?'<span class="pill">Funcionando</span> Este celular ya recibe los avisos con la app cerrada.':s==='fail'?'El permiso está dado pero el celular no quedó registrado. Tocá <b>Reintentar</b>.':'Tocá <b>Activar avisos</b> y después <b>Permitir</b>.'}</p>
+   <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px">${s==='ok'?'':`<button class="btn sm" onclick="avOn()">${s==='fail'?'Reintentar':'Activar avisos'}</button>`}${s==='ok'||s==='fail'?'<button class="btn s sm" onclick="avTest()">Probar aviso</button>':''}</div>
+   ${and?`<h3 style="margin-top:16px">Para que no se demoren (Android)</h3>${steps(['<b>Ajustes</b> del teléfono › <b>Apps</b> › <b>Chrome</b> (o <b>Brisa</b> si la instalaste) › <b>Batería</b> › <b>Sin restricciones</b>.','En la misma app › <b>Notificaciones</b>: que estén activadas y con sonido.','No cierres Chrome desde «Apps recientes» deslizándolo; con minimizarlo alcanza.'])}`:''}
+   ${ios&&isStd()?`<p class="muted sm" style="margin-top:12px">En iPhone revisá también <b>Ajustes › Notificaciones › Brisa</b>: sonido y pantalla bloqueada activados, y que el modo <b>Concentración</b> no la silencie.</p>`:''}`;
+  modal('Avisos con la app cerrada',`<div style="display:grid;gap:6px">${b}</div>`,null)};
+ window.avOn=async function(){if(!('Notification' in window))return;let p=Notification.permission;
+  if(p==='default'){try{p=await Notification.requestPermission()}catch(e){}}
+  if(p!=='granted'){closeModal();toast('No se activaron. Si tocaste Bloquear, abrí la guía para habilitarlos a mano.','er');avBanner();return}
+  toast('Registrando este celular…');await pushSync();closeModal();
+  if(pushOk){toast('¡Listo! Ahora te llegan los avisos aunque cierres Brisa.','ok');avBanner()}
+  else toast('No se pudo registrar el celular. Probá de nuevo en un rato o avisá a coordinación.','er')};
+ window.avTest=async function(){if(!pushOk){await pushSync();if(!pushOk)return toast('Este celular no está registrado para recibir avisos.','er')}
+  const {data,error}=await sb.rpc('push_test');
+  if(error)return toast(noFn(error)?'La prueba todavía no está activada en el servidor.':error.message,'er');
+  if(!data)return toast('Este celular no está registrado para recibir avisos.','er');
+  closeModal();modal('Prueba en camino',`<p class="sm">Ahora <b>salí de Brisa</b> (botón de inicio del celular o bloqueá la pantalla).</p><p class="sm" style="margin-top:8px">En unos <b>8 segundos</b> te tiene que llegar «✅ Avisos funcionando». Si no llega en un minuto, abrí la guía de avisos en Ajustes.</p>`,null)};
+
+ /* Ajustes: botones de guía y prueba debajo de las notificaciones; y para coordinación, el estado del equipo */
+ {const _a=appCard;appCard=function(){const h=_a();const s=st();
+  const extra=`<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px">${s==='ok'?'<button class="btn s sm" onclick="avTest()">Probar aviso con la app cerrada</button>':''}<button class="btn s sm" onclick="avGuide()">Guía de avisos</button>${isMgr()?'<button class="btn s sm" onclick="avTeam()">Avisos del equipo</button>':''}</div>`;
+  return h.replace(/<\/div>\s*$/,extra+'</div>')}}
+
+ /* Estado de los avisos de todo el personal (DEV y coordinación) */
+ const when=d=>{if(!d)return'—';const m=Math.round((Date.now()-new Date(d))/6e4);if(m<60)return m<1?'recién':'hace '+m+' min';const h=Math.round(m/60);if(h<48)return'hace '+h+' h';return'hace '+Math.round(h/24)+' días'};
+ window.avTeam=async function(){modal('Avisos del equipo','<p class="muted sm" id="avtm">Cargando…</p>',null);
+  const {data,error}=await sb.rpc('push_status');const el=$('#avtm');if(!el)return;
+  if(error){el.textContent=noFn(error)?'Falta ejecutar supabase/avisos-estado.sql en el servidor.':error.message;return}
+  const rows=data||[],off=rows.filter(r=>!r.devices),on=rows.length-off.length;
+  el.outerHTML=`<p class="sm"><b>${on}</b> de <b>${rows.length}</b> personas reciben avisos con la app cerrada.${off.length?` <span style="color:#dc2626"><b>${off.length}</b> no.</span>`:''}</p>
+   <p class="muted sm" style="margin:4px 0 10px">A quienes figuran «Sin avisos», pediles que abran Brisa y toquen <b>Activar avisos</b> en el cartel de Inicio.</p>
+   <div class="tw" style="max-height:52vh;overflow:auto"><table><thead><tr><th>Persona</th><th>Rol</th><th>Avisos</th><th>Último uso</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${esc(r.name||r.username||'—')}</b></td><td class="sm">${esc(RL[r.role]||r.role||'')}</td><td class="sm">${r.devices?`<span class="pill">Sí</span> ${esc((r.platforms||'').split(', ').map(p=>PL[p]||p).join(', '))}`:'<span class="pill r">Sin avisos</span>'}</td><td class="sm muted">${r.devices?when(r.last_seen):'—'}</td></tr>`).join('')}</tbody></table></div>`};
+ {const _d=dvSys;dvSys=function(){return dsec('Avisos del equipo','<p class="muted sm" style="margin-bottom:10px">Quién recibe los avisos con la app cerrada y en qué celular.</p>'+bt('Ver avisos del equipo','avTeam()',''))+_d()}}
 })();
 </script>
 <script>

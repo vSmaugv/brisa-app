@@ -2,7 +2,7 @@
    - Siempre pide primero la versión nueva a internet (así nunca queda una copia vieja).
    - Si no hay conexión, usa la última copia guardada para que la app abra igual.
    - No toca las consultas a Supabase (datos en tiempo real). */
-const CACHE = 'brisa-v7';
+const CACHE = 'brisa-v8';
 const SHELL = ['./', './index.html', './supabase.js?v=2.75.1', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png',
   './emergenciainicio.mp3?v=2', './emergencialarga.mp3?v=2', './sounds/momento-pileta.mp3', './sounds/momento-lluvia.mp3', './sounds/momento-foto.mp3', './sounds/momento-cierre.mp3'];
@@ -41,11 +41,28 @@ self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: e.data && e.data.text() }; }
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
-    // Si Brisa está abierta y a la vista, ya suena y muestra el aviso adentro: no se duplica
-    if (cs.some(c => c.visibilityState === 'visible')) return;
+    // Si Brisa está abierta y a la vista, ya suena y muestra el aviso adentro: no se duplica.
+    // EXCEPTO en iPhone/iPad: si un aviso llega y no se muestra, el iPhone da de baja los avisos de la app.
+    const ios = /iPhone|iPad|iPod|Macintosh/.test(self.navigator.userAgent) && !/Android/.test(self.navigator.userAgent);
+    if (!ios && cs.some(c => c.visibilityState === 'visible')) return;
     return self.registration.showNotification(d.title || 'Brisa', {
       body: d.body || '', tag: d.tag || 'brisa', icon: 'icon-192.png', badge: 'icon-192.png',
       renotify: true, requireInteraction: !!d.urgent, vibrate: d.urgent ? [500, 150, 500, 150, 900, 150, 500, 150, 900] : [200, 100, 200]
     });
   }));
+});
+
+/* El navegador renovó (o perdió) la suscripción a los avisos: se vuelve a suscribir sola
+   y se le avisa a la app abierta para que la registre en el servidor. Si la app está cerrada,
+   se registra la próxima vez que se abra (Brisa revisa los avisos cada vez que se abre). */
+self.addEventListener('pushsubscriptionchange', e => {
+  e.waitUntil((async () => {
+    try {
+      const old = e.oldSubscription;
+      const key = old && old.options && old.options.applicationServerKey;
+      if (key && !e.newSubscription) await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+    } catch (x) { /* se reintenta al abrir la app */ }
+    const cs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    cs.forEach(c => c.postMessage({ type: 'push-resync' }));
+  })());
 });

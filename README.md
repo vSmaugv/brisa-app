@@ -26,6 +26,7 @@ App web para el personal de la escuela de verano: alertas, materiales, asistenci
 - `supabase/asistencia-borrar.sql` — permite borrar una marca de asistencia (botón ✕ en Asistencia).
 - `supabase/asistencia-profes.sql` — profes y monitores manejan toda la asistencia (también días anteriores) y los alumnos.
 - `supabase/pedidos-material.sql` — botón «Pedir material»: les suena a los encargados de material y queda anotado en «Pedidos de material» (después, volver a desplegar `send-push`).
+- `supabase/avisos-estado.sql` — avisos con la app cerrada: renovación automática, «Probar aviso» y «Avisos del equipo» (después, volver a desplegar `send-push`).
 - `supabase/cronograma-345-pileta-merienda.sql` — Grupo 3, 4 y 5: primero pileta (10:45–11:30) y después merienda (11:30–12:00).
 - `supabase/cronograma-345-pileta-merienda-v2.sql` — versión 2 (más flexible con el nombre): SOLO Grupo 3, 4 y 5, primero pileta y después merienda.
 - `supabase/cronogramas-volver-y-345.sql` — vuelve todos los cronogramas a como estaban y deja SOLO al Grupo 3, 4 y 5 con merienda a las 10:00 (reemplaza a los dos SQL de pileta/merienda del 21/12).

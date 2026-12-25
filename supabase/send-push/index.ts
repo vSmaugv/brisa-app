@@ -5,6 +5,7 @@
 //   - se activa un protocolo de emergencia   -> avisa a TODO el personal (con modo guardia activo: solo a DEV)
 //   - empieza o termina el modo guardia      -> avisa al personal (no a DEV)
 //   - se activa un "Momento" (¡MOMENTO PILETA!) -> avisa a todo el personal
+//   - alguien toca "Probar aviso" en Ajustes  -> le llega solo a esa persona, unos segundos después
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -18,7 +19,7 @@ Deno.serve(async (req) => {
   if (req.method !== "POST" || req.headers.get("x-push-secret") !== env("PUSH_HOOK_SECRET")) {
     return new Response("No autorizado", { status: 401 });
   }
-  let body: { type?: string; id?: unknown } = {};
+  let body: { type?: string; id?: unknown; user?: unknown } = {};
   try { body = await req.json(); } catch { /* cuerpo vacío */ }
 
   let roles: string[] | null = null;
@@ -96,23 +97,35 @@ Deno.serve(async (req) => {
     msg = g?.active
       ? { title: "🛠 Horario de guardia", body: `${g.title ?? "Revisión general"} — Brisa queda en pausa un rato. Si tenés una urgencia, avisá a coordinación en persona.`, tag: "guardia", urgent: false }
       : { title: "✅ Brisa ya está disponible", body: "Terminó el horario de guardia. Ya podés volver a usar la app.", tag: "guardia", urgent: false };
+  } else if (body.type === "test") {
+    // Aviso de prueba desde Ajustes: solo a esa persona, con unos segundos para que alcance a cerrar la app
+    if (typeof body.user !== "string") return new Response("Falta la persona", { status: 400 });
+    onlyUser = body.user;
+    await new Promise((r) => setTimeout(r, 8000));
+    msg = { title: "✅ Avisos funcionando", body: "Este celular recibe los avisos de Brisa aunque la app esté cerrada.", tag: "prueba", urgent: false };
   } else {
     return new Response("Tipo desconocido", { status: 400 });
   }
 
   let q = db.from("push_subs").select("endpoint,p256dh,auth,user_id,role");
-  if (roles) q = q.in("role", roles);
   if (onlyUser) q = q.eq("user_id", onlyUser);
   const { data: subs, error } = await q;
   if (error) return new Response(error.message, { status: 500 });
 
-  // No avisar a cuentas desactivadas
-  const { data: off } = await db.from("profiles").select("id").eq("active", false);
-  const inactive = new Set((off ?? []).map((p: { id: string }) => p.id));
+  // Se usa el rol ACTUAL de cada persona (el guardado en el celular puede haber quedado viejo)
+  // y no se avisa a cuentas desactivadas
+  const { data: profs } = await db.from("profiles").select("id,role,active");
+  const prof = new Map((profs ?? []).map((p: { id: string; role: string; active: boolean }) => [p.id, p]));
+  const targets = (subs ?? []).filter((s) => {
+    const p = prof.get(s.user_id);
+    if (p && p.active === false) return false;
+    const role = p?.role ?? s.role;
+    return !roles || roles.includes(role);
+  });
 
   const payload = JSON.stringify(msg);
   const results = await Promise.allSettled(
-    (subs ?? []).filter((s) => !inactive.has(s.user_id)).map(async (s) => {
+    targets.map(async (s) => {
       try {
         await webpush.sendNotification(
           { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
