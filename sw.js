@@ -19,6 +19,7 @@ self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
   const keep = !/[?&](r|d)=/.test(url.search); // pruebas de supabase.js con número aleatorio: no se guardan
+  if (url.pathname.includes('/descargas/')) return; // la app de Android se descarga directo, sin guardarla
   e.respondWith(
     fetch(req).then(res => {
       if (res.ok && res.status === 200 && keep) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(req, cp)); }
