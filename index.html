@@ -1329,6 +1329,9 @@ function pwFields(id,mc,def){return`<div class="field"><label for="${id}">Contra
 <script>
 /* ===== Novedades: historial de actualizaciones (la más nueva primero) ===== */
 const CHANGELOG=[
+ {v:'2026-12-28a',f:'28 de diciembre',t:'Asistencia en Excel',it:[
+  ['📥','Descargar Excel','En Asistencia hay un botón para bajar en Excel la asistencia del grupo que estás viendo: un alumno por fila, un día por columna (P, A, T o J), los totales y el porcentaje de asistencia de cada uno.'],
+  ['📅','También el día y el resumen','El archivo trae además el detalle del día elegido y un resumen día por día del grupo.']]},
  {v:'2026-12-25a',f:'25 de diciembre',t:'Avisos que llegan siempre',it:[
   ['🔔','Cartel en Inicio','Si en tu celular no están activos los avisos con la app cerrada, te aparece un cartel en Inicio con un botón para activarlos.'],
   ['📱','Guía paso a paso','Explica cómo activarlos en iPhone, en Android y en la compu, y qué hacer si alguna vez tocaste «Bloquear».'],
@@ -2487,6 +2490,45 @@ body.xm .toast:not(.ok):not(.er)::before{content:"❄️ "}
    <p class="muted sm" style="margin:4px 0 10px">A quienes figuran «Sin avisos», pediles que abran Brisa y toquen <b>Activar avisos</b> en el cartel de Inicio.</p>
    <div class="tw" style="max-height:52vh;overflow:auto"><table><thead><tr><th>Persona</th><th>Rol</th><th>Avisos</th><th>Último uso</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${esc(r.name||r.username||'—')}</b></td><td class="sm">${esc(RL[r.role]||r.role||'')}</td><td class="sm">${r.devices?`<span class="pill">Sí</span> ${esc((r.platforms||'').split(', ').map(p=>PL[p]||p).join(', '))}`:'<span class="pill r">Sin avisos</span>'}</td><td class="sm muted">${r.devices?when(r.last_seen):'—'}</td></tr>`).join('')}</tbody></table></div>`};
  {const _d=dvSys;dvSys=function(){return dsec('Avisos del equipo','<p class="muted sm" style="margin-bottom:10px">Quién recibe los avisos con la app cerrada y en qué celular.</p>'+bt('Ver avisos del equipo','avTeam()',''))+_d()}}
+})();
+</script>
+<script>
+/* 28/12: Asistencia › Descargar Excel del grupo que se está viendo (toda la temporada + el día elegido) */
+(()=>{
+ const ddmm=d=>d.slice(8,10)+'/'+d.slice(5,7), dlarga=d=>new Date(d+'T12:00:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
+ const COD={Presente:'P',Ausente:'A',Tarde:'T',Justificado:'J'};
+ async function rowsFor(ids){
+  if(!sb){const out=[];Object.entries(attDemo||{}).forEach(([day,m])=>Object.entries(m||{}).forEach(([sid,st])=>{if(ids.includes(sid))out.push({student_id:sid,day,status:st})}));return out}
+  const all=[];for(let from=0;;from+=1000){const{data,error}=await sb.from('attendance').select('student_id,day,status').in('student_id',ids).order('day').range(from,from+999);
+   if(error)throw error;all.push(...(data||[]));if(!data||data.length<1000)break}return all}
+ window.attExcel=async function(){const g=att.grp,L=studs.filter(s=>s.grp===g).sort((a,b)=>a.name.localeCompare(b.name,'es'));
+  if(!L.length)return toast('Este grupo todavía no tiene alumnos.','er');
+  const btn=$('#page .attxls');if(btn){btn.disabled=true;btn.textContent='Generando…'}
+  try{const ids=L.map(s=>String(s.id)),R=await rowsFor(ids),M={};
+   R.forEach(r=>{(M[r.student_id]=M[r.student_id]||{})[r.day]=r.status});
+   L.forEach(s=>{const st=att.map[s.id];if(st)(M[s.id]=M[s.id]||{})[att.day]=st});
+   const days=[...new Set([...R.map(r=>r.day),...(L.some(s=>att.map[s.id])?[att.day]:[])])].sort();
+   const now=new Date(),fd=now.toLocaleDateString('es-AR'),fh=now.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});
+   const cnt=(s,k)=>days.filter(d=>(M[s.id]||{})[d]===k).length;
+   const tabla=[['Alumno',...days.map(ddmm),'Presentes','Tarde','Justificados','Ausentes','Días tomados','% asistencia'],
+    ...L.map(s=>{const p=cnt(s,'Presente'),t=cnt(s,'Tarde'),j=cnt(s,'Justificado'),a=cnt(s,'Ausente'),n=p+t+j+a;
+     return[s.name,...days.map(d=>COD[(M[s.id]||{})[d]]||''),p,t,j,a,n,p+t+a?Math.round((p+t)/(p+t+a)*100):'']})];
+   const porDia=[['Fecha','Día','Presentes','Tarde','Justificados','Ausentes','Sin marcar'],...days.map(d=>{const c=k=>L.filter(s=>(M[s.id]||{})[d]===k).length;
+    return[ddmm(d),dlarga(d),c('Presente'),c('Tarde'),c('Justificado'),c('Ausente'),L.length-c('Presente')-c('Tarde')-c('Justificado')-c('Ausente')]})];
+   const hoy=[['Alumno','Asistencia'],...L.map(s=>[s.name,(M[s.id]||{})[att.day]||'Sin marcar'])];
+   const info=[['Asistencia · Escuela de verano',''],['Grupo',g],['Alumnos',L.length],['Días con asistencia tomada',days.length],['Generado',fd+' '+fh],['Por',user&&user.name||''],['',''],
+    ['Referencias',''],['P','Presente'],['A','Ausente'],['T','Tarde'],['J','Justificado'],['(vacío)','Sin marcar ese día'],['% asistencia','Presentes + tarde, sobre los días tomados (los justificados no cuentan en contra)']];
+   const blob=xlsxBlob([
+    {name:'Asistencia '+g,rows:tabla,widths:[30,...days.map(()=>6.5),10,8,12,10,13,13],filter:1},
+    {name:'Día '+ddmm(att.day).replace('/','-'),rows:hoy,widths:[30,14],filter:1},
+    {name:'Por día',rows:porDia,widths:[9,26,11,8,12,10,11]},
+    {name:'Datos',rows:info,widths:[28,40],head:false,bold:[0,7]}]);
+   const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=`Asistencia ${g.replace(/[\\/:*?"<>|]/g,'-')} ${today()}.xlsx`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+   log('Descargó el Excel de asistencia del '+g);toast('📥 Excel descargado: '+g+', '+L.length+' alumnos, '+days.length+(days.length===1?' día.':' días.'),'ok')}
+  catch(e){console.error(e);toast('No se pudo generar el Excel de asistencia.','er')}
+  finally{const b=$('#page .attxls');if(b){b.disabled=false;b.innerHTML='📥 Descargar Excel'}}};
+ const _ap=attPg;attPg=function(){_ap.apply(this,arguments);const bar=$('#page .bar');if(!bar||$('#page .attxls'))return;
+  const b=document.createElement('button');b.className='btn s attxls';b.innerHTML='📥 Descargar Excel';b.title='Asistencia del grupo elegido, de toda la temporada';b.onclick=()=>attExcel();bar.append(b)};
 })();
 </script>
 <script>
