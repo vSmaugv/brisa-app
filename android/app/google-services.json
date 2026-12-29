@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "288266384139",
+    "project_id": "brisa-esc-verano",
+    "storage_bucket": "brisa-esc-verano.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:288266384139:android:25b8493de80446978e280e",
+        "android_client_info": {
+          "package_name": "org.onyxserver.brisa"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDOc3HtXnDgnnmx8fE662E0s6q0kI4wxnY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -3,7 +3,7 @@
 # Secretos del repositorio (GitHub › Settings › Secrets and variables › Actions):
 #   BRISA_KEYSTORE_B64        clave de firma (archivo .jks en base64). Sin ella se compila solo una versión de prueba.
 #   BRISA_KEYSTORE_PASSWORD   contraseña de esa clave.
-#   GOOGLE_SERVICES_JSON      el archivo google-services.json de Firebase (texto). Sin él, la app no recibe avisos.
+#   (Firebase: android/app/google-services.json ya está en esta rama; el secreto GOOGLE_SERVICES_JSON, si existe, lo reemplaza.)
 name: App Android
 
 on:
@@ -45,8 +45,9 @@ jobs:
         env:
           GSJ: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
-          if [ -n "$GSJ" ]; then printf '%s' "$GSJ" > android/app/google-services.json; echo "FIREBASE=si" >> "$GITHUB_ENV"; echo "Firebase configurado"
-          else echo "FIREBASE=no" >> "$GITHUB_ENV"; echo "::warning::Falta GOOGLE_SERVICES_JSON: la app compila pero no va a recibir avisos con la app cerrada."; fi
+          if [ -n "$GSJ" ]; then printf '%s' "$GSJ" > android/app/google-services.json; fi
+          if [ -s android/app/google-services.json ]; then echo "FIREBASE=si" >> "$GITHUB_ENV"; echo "Firebase configurado"
+          else echo "FIREBASE=no" >> "$GITHUB_ENV"; echo "::warning::Falta google-services.json: la app compila pero no va a recibir avisos con la app cerrada."; fi
 
       - name: Clave de firma
         env:
