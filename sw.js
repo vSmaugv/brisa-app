@@ -2,7 +2,7 @@
    - Siempre pide primero la versión nueva a internet (así nunca queda una copia vieja).
    - Si no hay conexión, usa la última copia guardada para que la app abra igual.
    - No toca las consultas a Supabase (datos en tiempo real). */
-const CACHE = 'brisa-v8';
+const CACHE = 'brisa-v9';
 const SHELL = ['./', './index.html', './supabase.js?v=2.75.1', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png',
   './emergenciainicio.mp3?v=2', './emergencialarga.mp3?v=2', './sounds/momento-pileta.mp3', './sounds/momento-lluvia.mp3', './sounds/momento-foto.mp3', './sounds/momento-cierre.mp3'];
@@ -21,7 +21,7 @@ self.addEventListener('fetch', e => {
   const keep = !/[?&](r|d)=/.test(url.search); // pruebas de supabase.js con número aleatorio: no se guardan
   if (url.pathname.includes('/descargas/')) return; // la app de Android se descarga directo, sin guardarla
   e.respondWith(
-    fetch(req).then(res => {
+    fetch(req, req.mode === 'navigate' || /\/(index\.html)?$/.test(url.pathname) ? { cache: 'no-store' } : undefined).then(res => {
       if (res.ok && res.status === 200 && keep) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(req, cp)); }
       return res;
     }).catch(() => caches.match(req).then(m => m || (req.mode === 'navigate' ? caches.match('./index.html') : Response.error())))
